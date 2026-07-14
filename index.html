@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDI · Banco Digital de Investimentos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        /* CORES ATUALIZADAS – VERDE MAIS CARRREGADO */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --primary: #0a7a45;
+            --primary-light: #28a86b;
+            --primary-dark: #054d2e;
+            --secondary: #4a7b64;
+            --success: #0c8f48;
+            --success-light: #d1fae5;
+            --danger: #b91c2c;
+            --danger-light: #fee2e2;
+            --warning: #b45309;
+            --warning-light: #fef3c7;
+            --bg: #eaf5ef;
+            --white: #ffffff;
+            --border: #bcd9cc;
+            --text: #0a2a1c;
+            --text-light: #2a4d3a;
+            --shadow: 0 8px 20px -6px rgba(0,50,20,0.10);
+            --shadow-lg: 0 20px 40px -12px rgba(0,50,20,0.20);
+            --radius: 1.2rem;
+            --radius-sm: 0.8rem;
+            --whatsapp: #25D366;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; }
+        .hidden { display: none !important; }
+        .screen { min-height:100vh; display:flex; flex-direction:column; animation:fadeUp 0.35s ease; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+        .auth-container { max-width:440px; margin:auto; padding:2.8rem 2rem; background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow-lg); width:94%; border:1px solid rgba(255,255,255,0.3); }
+        .auth-logo { text-align:center; margin-bottom:2.2rem; }
+        .auth-logo h1 { font-size:2.2rem; font-weight:800; color:var(--primary); letter-spacing:-0.02em; }
+        .auth-logo h1 small { font-weight:400; font-size:1rem; color:var(--primary-light); display:block; margin-top:4px; }
+        .auth-logo .badge-bdi { background:var(--primary); color:white; font-size:0.7rem; padding:0.2rem 1rem; border-radius:40px; display:inline-block; margin-top:6px; letter-spacing:1px; }
+        .input-group { margin-bottom:1.2rem; }
+        .input-group label { display:block; font-size:0.75rem; font-weight:700; margin-bottom:0.3rem; color:var(--text-light); text-transform:uppercase; letter-spacing:0.4px; }
+        .input-group input { width:100%; padding:0.8rem 1rem; border:2px solid var(--border); border-radius:var(--radius-sm); outline:none; transition:all 0.2s; font-size:1rem; background:var(--bg); }
+        .input-group input:focus { border-color:var(--primary); background:var(--white); box-shadow:0 0 0 4px rgba(10,122,69,0.15); }
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:0.6rem; padding:0.8rem 1.6rem; border:none; border-radius:var(--radius-sm); font-weight:700; font-size:0.95rem; cursor:pointer; transition:all 0.2s; text-decoration:none; width:100%; font-family:inherit; }
+        .btn-primary { background:var(--primary); color:white; }
+        .btn-primary:hover { background:var(--primary-dark); transform:translateY(-2px); box-shadow:var(--shadow); }
+        .btn-success { background:var(--success); color:white; }
+        .btn-success:hover { background:#07723a; transform:translateY(-2px); box-shadow:var(--shadow); }
+        .btn-outline { background:transparent; border:2px solid var(--border); color:var(--text); }
+        .btn-outline:hover { background:var(--bg); border-color:var(--secondary); }
+        .btn-danger { background:var(--danger); color:white; }
+        .btn-danger:hover { background:#991b2b; transform:translateY(-2px); box-shadow:var(--shadow); }
+        .btn-warning { background:var(--warning); color:white; }
+        .btn-warning:hover { background:#92400e; transform:translateY(-2px); box-shadow:var(--shadow); }
+        .btn-whatsapp { background:var(--whatsapp); color:white; }
+        .btn-whatsapp:hover { background:#1da851; transform:translateY(-2px); box-shadow:var(--shadow); }
+        .btn-sm { padding:0.4rem 1.2rem; font-size:0.8rem; width:auto; }
+        .btn-xs { padding:0.2rem 0.6rem; font-size:0.65rem; width:auto; }
+        .btn:disabled { opacity:0.6; cursor:not-allowed; transform:none !important; }
+        .auth-divider { display:flex; align-items:center; gap:1rem; color:var(--text-light); font-size:0.8rem; margin:1rem 0; }
+        .auth-divider::before, .auth-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+        .app-layout { display:flex; flex-direction:column; min-height:100vh; }
+        .sidebar { background:var(--white); border-bottom:1px solid var(--border); padding:0.8rem 1.5rem; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; flex-wrap:wrap; gap:0.5rem; }
+        .sidebar-brand { font-weight:800; font-size:1.3rem; color:var(--primary); letter-spacing:-0.3px; }
+        .sidebar-brand span { color:var(--text); font-weight:400; }
+        .sidebar-nav { display:flex; gap:0.4rem; overflow-x:auto; padding:0.3rem 0; -webkit-overflow-scrolling:touch; flex-wrap:nowrap; }
+        .sidebar-nav::-webkit-scrollbar { height:0; }
+        .nav-item { display:flex; align-items:center; gap:0.4rem; padding:0.5rem 1rem; border:none; background:transparent; color:var(--text-light); font-weight:600; font-size:0.8rem; cursor:pointer; border-radius:var(--radius-sm); transition:all 0.2s; white-space:nowrap; font-family:inherit; }
+        .nav-item:hover { background:var(--bg); color:var(--text); }
+        .nav-item.active { background:var(--primary); color:white; box-shadow:var(--shadow); }
+        .nav-item .icon { font-size:1.1rem; }
+        .nav-item.logout { color:var(--danger); margin-left:auto; }
+        .nav-item.logout:hover { background:var(--danger-light); }
+        .nav-item.admin-badge { background:var(--warning-light); color:var(--warning); font-size:0.6rem; padding:0.1rem 0.7rem; border-radius:2rem; font-weight:700; }
+        .main-content { flex:1; padding:1.5rem; max-width:1280px; margin:0 auto; width:100%; }
+        .page-header { margin-bottom:2rem; }
+        .page-header h2 { font-size:1.6rem; font-weight:700; }
+        .page-header p { color:var(--text-light); font-size:0.9rem; }
+        .card { background:var(--white); padding:1.5rem; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); transition:all 0.2s; }
+        .card:hover { box-shadow:var(--shadow-lg); }
+        .card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem; }
+        .card-header h4 { font-size:1rem; font-weight:600; }
+        .balance-card { background:linear-gradient(145deg, #0a7a45 0%, #054d2e 100%); color:white; border:none; position:relative; overflow:hidden; }
+        .balance-card::after { content:'BDI'; position:absolute; bottom:-20px; right:10px; font-size:6rem; font-weight:900; opacity:0.06; color:white; letter-spacing:4px; }
+        .balance-card .balance-amount { font-size:2.6rem; font-weight:800; margin:0.4rem 0; letter-spacing:-1px; }
+        .balance-card .balance-label { opacity:0.8; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; }
+        .balance-card .balance-actions { display:flex; gap:0.75rem; margin-top:1.2rem; flex-wrap:wrap; }
+        .balance-card .balance-actions .btn { width:auto; flex:1; min-width:110px; background:rgba(255,255,255,0.12); color:white; backdrop-filter:blur(4px); }
+        .balance-card .balance-actions .btn:hover { background:rgba(255,255,255,0.25); }
+        .grid { display:grid; grid-template-columns:1fr; gap:1.5rem; }
+        @media (min-width:768px) { .grid { grid-template-columns:1fr 1fr; } }
+        @media (min-width:1024px) { .grid-3 { grid-template-columns:1fr 1fr 1fr; } }
+
+        .investment-item { display:flex; justify-content:space-between; align-items:center; padding:0.7rem 1rem; background:var(--bg); border-radius:var(--radius-sm); border-left:4px solid var(--warning); margin-bottom:0.5rem; transition:all 0.15s; }
+        .investment-item:hover { background:#d5ede2; }
+        .investment-item .info { flex:1; }
+        .investment-item .info .name { font-weight:600; font-size:0.9rem; }
+        .investment-item .info .return { color:var(--success); font-weight:600; font-size:0.8rem; }
+        .investment-item .timer { font-family:'Inter', monospace; font-weight:700; color:var(--primary); font-size:0.9rem; background:var(--white); padding:0.2rem 0.8rem; border-radius:2rem; border:1px solid var(--border); }
+        .investment-item .timer.completed { color:var(--success); border-color:var(--success); background:var(--success-light); }
+        .investment-item .hourly-profit { font-size:0.7rem; color:var(--primary-light); margin-top:0.1rem; }
+
+        .plans-table-wrap { overflow-x:auto; border-radius:var(--radius); border:1px solid var(--border); background:var(--white); }
+        .plans-table { width:100%; border-collapse:collapse; min-width:440px; }
+        .plans-table th { background:var(--bg); padding:0.7rem 1rem; text-align:left; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-light); font-weight:600; border-bottom:2px solid var(--border); }
+        .plans-table td { padding:0.7rem 1rem; border-bottom:1px solid var(--border); }
+        .plans-table tr:last-child td { border-bottom:none; }
+        .plans-table .plan-return { color:var(--success); font-weight:700; }
+        .empty-state { text-align:center; padding:2rem; color:var(--text-light); }
+        .empty-state .icon { font-size:2.8rem; margin-bottom:0.5rem; opacity:0.5; }
+        .empty-state h4 { font-weight:600; color:var(--text); }
+        .form-group { margin-bottom:1.2rem; }
+        .form-group label { display:block; font-size:0.8rem; font-weight:600; margin-bottom:0.3rem; color:var(--text-light); }
+        .form-group input, .form-group select { width:100%; padding:0.75rem 1rem; border:2px solid var(--border); border-radius:var(--radius-sm); font-size:1rem; transition:all 0.2s; background:var(--white); font-family:inherit; }
+        .form-group input:focus, .form-group select:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 4px rgba(10,122,69,0.15); }
+        .deposit-info { background:var(--bg); padding:1.2rem; border-radius:var(--radius-sm); border:2px dashed var(--primary); margin:1rem 0; text-align:left; }
+        .deposit-info .highlight { font-weight:700; color:var(--primary); font-size:1rem; }
+        .deposit-info .number { font-size:1.1rem; font-weight:800; color:var(--primary-dark); background:var(--white); padding:0.1rem 0.7rem; border-radius:0.5rem; display:inline-block; margin:0.1rem 0; border:1px solid var(--border); }
+        .deposit-info small { display:block; color:var(--text-light); margin-top:0.4rem; font-size:0.75rem; }
+        .toast-container { position:fixed; top:1rem; right:1rem; z-index:1000; display:flex; flex-direction:column; gap:0.5rem; max-width:380px; }
+        .toast { padding:1rem 1.2rem; border-radius:var(--radius-sm); background:var(--white); box-shadow:var(--shadow-lg); border-left:5px solid var(--primary); animation:slideInRight 0.3s ease; font-size:0.9rem; }
+        .toast.success { border-left-color:var(--success); }
+        .toast.error { border-left-color:var(--danger); }
+        .toast.warning { border-left-color:var(--warning); }
+        @keyframes slideInRight { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
+        .toast .toast-title { font-weight:700; margin-bottom:0.1rem; }
+        .spinner { display:inline-block; width:1rem; height:1rem; border:2px solid rgba(255,255,255,0.3); border-radius:50%; border-top-color:#fff; animation:spin 0.6s ease-in-out infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        @media (min-width:768px) {
+            .app-layout { flex-direction:row; }
+            .sidebar { width:280px; flex-direction:column; align-items:stretch; padding:1.8rem 1.5rem; border-bottom:none; border-right:1px solid var(--border); min-height:100vh; position:sticky; top:0; height:100vh; overflow-y:auto; }
+            .sidebar-brand { margin-bottom:2.5rem; font-size:1.6rem; }
+            .sidebar-nav { flex-direction:column; gap:0.2rem; padding:0; overflow:visible; flex-wrap:nowrap; }
+            .nav-item { padding:0.7rem 1rem; font-size:0.9rem; border-radius:var(--radius-sm); }
+            .nav-item.logout { margin-top:auto; margin-left:0; }
+            .main-content { padding:2.5rem; }
+            .grid { grid-template-columns:1fr 1fr; }
+        }
+        .badge { display:inline-block; padding:0.2rem 0.8rem; border-radius:2rem; font-size:0.7rem; font-weight:700; }
+        .badge-success { background:var(--success-light); color:var(--success); }
+        .badge-warning { background:var(--warning-light); color:var(--warning); }
+        .badge-danger { background:var(--danger-light); color:var(--danger); }
+        .badge-primary { background:#d1f0e3; color:var(--primary); }
+        .badge-info { background:#d1f0e3; color:var(--primary-light); }
+        .max-w-md { max-width:500px; margin:0 auto; }
+        .text-muted { color:var(--text-light); }
+        .mt-2 { margin-top:1.5rem; }
+        .flex-between { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
+        .password-wrapper { position:relative; }
+        .password-wrapper input { padding-right:3rem; }
+        .password-toggle { position:absolute; right:0.75rem; top:50%; transform:translateY(-50%); background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--text-light); padding:0.25rem; }
+        .stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:1rem; margin:1rem 0; }
+        .stat-item { text-align:center; padding:1rem; background:var(--bg); border-radius:var(--radius-sm); }
+        .stat-item .number { font-size:1.5rem; font-weight:700; color:var(--primary); }
+        .stat-item .label { font-size:0.75rem; color:var(--text-light); }
+        .modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.4); backdrop-filter:blur(6px); z-index:999; display:flex; align-items:center; justify-content:center; animation:fadeUp 0.25s ease; }
+        .modal { background:var(--white); padding:2rem; border-radius:var(--radius); max-width:500px; width:92%; max-height:90vh; overflow-y:auto; box-shadow:var(--shadow-lg); }
+        .modal .modal-title { font-size:1.25rem; font-weight:700; margin-bottom:0.5rem; }
+        .modal .modal-footer { display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.5rem; }
+        .modal .modal-footer .btn { width:auto; }
+        .transaction-item { display:flex; justify-content:space-between; padding:0.6rem 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+        .transaction-item:last-child { border-bottom:none; }
+        .transaction-item .tx-type { font-weight:600; }
+        .transaction-item .tx-type.deposit { color:var(--success); }
+        .transaction-item .tx-type.withdraw { color:var(--danger); }
+        .transaction-item .tx-type.pending { color:var(--warning); }
+        .transaction-item .tx-amount { font-weight:600; }
+        .user-card { padding:0.7rem 1rem; background:var(--bg); border-radius:var(--radius-sm); margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
+        .user-card .user-name { font-weight:600; }
+        .user-card .user-phone { color:var(--text-light); font-size:0.8rem; }
+        .user-card .user-balance { font-weight:700; color:var(--primary); }
+        .flex-center { display:flex; align-items:center; justify-content:center; gap:0.75rem; flex-wrap:wrap; }
+
+        .chat-container { max-width:100%; margin:0 auto; background:var(--white); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; }
+        .chat-messages { max-height:320px; overflow-y:auto; padding:1rem; background:#f4faf7; display:flex; flex-direction:column; gap:0.5rem; }
+        .chat-message { padding:0.6rem 1rem; border-radius:1.2rem; max-width:85%; word-break:break-word; font-size:0.9rem; box-shadow:0 1px 2px rgba(0,0,0,0.04); position:relative; }
+        .chat-message.sent { background:var(--primary); color:white; align-self:flex-end; border-bottom-right-radius:0.2rem; }
+        .chat-message.received { background:var(--bg); color:var(--text); align-self:flex-start; border-bottom-left-radius:0.2rem; }
+        .chat-message .msg-time { font-size:0.6rem; opacity:0.7; margin-top:0.2rem; display:block; }
+        .chat-message .delete-msg-btn {
+            background:rgba(255,0,0,0.1);
+            border:none;
+            border-radius:50%;
+            width:20px;
+            height:20px;
+            cursor:pointer;
+            font-size:0.6rem;
+            margin-left:0.5rem;
+            color:var(--danger);
+            transition:0.2s;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .chat-message .delete-msg-btn:hover { background:var(--danger); color:white; }
+        .chat-message .msg-actions { display:inline-flex; align-items:center; gap:0.3rem; margin-left:0.5rem; }
+        .chat-input-row { display:flex; gap:0.5rem; padding:0.8rem 1rem; background:var(--white); border-top:1px solid var(--border); }
+        .chat-input-row input { flex:1; padding:0.6rem 1rem; border:2px solid var(--border); border-radius:2rem; outline:none; font-size:0.9rem; }
+        .chat-input-row input:focus { border-color:var(--primary); }
+        .chat-input-row .btn { width:auto; padding:0.4rem 1.2rem; border-radius:2rem; }
+        .admin-chat-users { display:flex; flex-direction:column; gap:0.4rem; margin-bottom:1rem; }
+        .admin-chat-users button { background:var(--bg); border:none; padding:0.5rem 1rem; border-radius:var(--radius-sm); text-align:left; font-weight:500; cursor:pointer; transition:0.15s; }
+        .admin-chat-users button:hover { background:var(--primary); color:white; }
+        .admin-chat-users button.active-user { background:var(--primary); color:white; }
+        .chat-user-select { display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem; }
+        .chat-user-select .user-chip { background:var(--bg); padding:0.3rem 1rem; border-radius:2rem; font-size:0.8rem; cursor:pointer; border:2px solid transparent; transition:0.15s; }
+        .chat-user-select .user-chip.active { border-color:var(--primary); background:var(--primary); color:white; }
+        .chat-user-select .user-chip:hover { border-color:var(--primary); }
+
+        .comunicado-box { background:var(--warning-light); border:2px solid var(--warning); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1rem; display:flex; align-items:flex-start; gap:0.75rem; }
+        .comunicado-box .com-icon { font-size:1.5rem; flex-shrink:0; }
+        .comunicado-box .com-text { flex:1; }
+        .comunicado-box .com-text strong { display:block; color:var(--warning); }
+        .comunicado-box .com-text p { margin:0; color:var(--text); font-size:0.9rem; }
+        .comunicado-box .com-date { font-size:0.7rem; color:var(--text-light); margin-top:0.3rem; display:block; }
+        .comunicado-box .com-delete { font-size:0.7rem; color:var(--danger); cursor:pointer; background:none; border:none; padding:0.2rem 0.5rem; border-radius:0.3rem; transition:0.2s; }
+        .comunicado-box .com-delete:hover { background:var(--danger); color:white; }
+        .admin-comunicado-area { background:var(--bg); padding:1.2rem; border-radius:var(--radius-sm); margin-top:0.5rem; }
+        .deleted-comunicado { background:var(--danger-light); border:2px solid var(--danger); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1rem; display:flex; align-items:center; gap:0.75rem; }
+        .deleted-comunicado .com-icon { font-size:1.5rem; flex-shrink:0; }
+        .deleted-comunicado .com-text { flex:1; }
+        .deleted-comunicado .com-text p { margin:0; color:var(--text); font-size:0.9rem; }
+        
+        .admin-only { display: none !important; }
+        .admin-only.visible { display: block !important; }
+        .admin-only-flex { display: none !important; }
+        .admin-only-flex.visible { display: flex !important; }
+
+        .forgot-password-link {
+            display: block;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--primary-light);
+            text-decoration: none;
+            margin-top: 0.3rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .forgot-password-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        .back-to-login {
+            display: block;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.8rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .back-to-login:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        .reset-password-info {
+            background: var(--bg);
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--primary);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        .reset-password-info strong {
+            color: var(--text);
+        }
+
+        .global-history-item {
+            padding: 0.7rem 1rem;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            border-left: 4px solid var(--success);
+        }
+        .global-history-item .gh-user { font-weight: 600; font-size: 0.9rem; }
+        .global-history-item .gh-amount { font-weight: 700; color: var(--success); }
+        .global-history-item .gh-type { font-size: 0.75rem; padding: 0.1rem 0.6rem; border-radius: 2rem; background: var(--success-light); color: var(--success); }
+        .global-history-item .gh-date { font-size: 0.7rem; color: var(--text-light); }
+        .global-history-item .gh-withdraw { border-left-color: var(--danger); }
+        .global-history-item .gh-withdraw .gh-type { background: var(--danger-light); color: var(--danger); }
+        .global-history-item .gh-withdraw .gh-amount { color: var(--text); }
+        .global-history-item .gh-bank { font-size: 0.75rem; color: var(--text-light); margin-left: 0.5rem; }
+
+        .iban-saved {
+            background: var(--success-light);
+            border: 1px solid var(--success);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .iban-saved .iban-label {
+            font-weight: 600;
+            color: var(--success);
+            font-size: 0.8rem;
+        }
+        .iban-saved .iban-value {
+            font-family: monospace;
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.95rem;
+            background: var(--white);
+            padding: 0.2rem 0.8rem;
+            border-radius: 0.3rem;
+            border: 1px solid var(--border);
+        }
+        .iban-saved .iban-edit-btn {
+            margin-left: auto;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0.3rem;
+            padding: 0.2rem 0.8rem;
+            cursor: pointer;
+            font-size: 0.7rem;
+            color: var(--text-light);
+            transition: 0.2s;
+        }
+        .iban-saved .iban-edit-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .deposit-method-item {
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .deposit-method-item .method-info {
+            flex: 1;
+        }
+        .deposit-method-item .method-info strong {
+            display: block;
+            font-size: 0.9rem;
+        }
+        .deposit-method-item .method-info span {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            display: block;
+        }
+        .deposit-method-item .method-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .deposit-method-item .method-actions .btn {
+            width: auto;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+        }
+        .admin-methods-area {
+            background: var(--bg);
+            padding: 1.2rem;
+            border-radius: var(--radius-sm);
+            margin-top: 0.5rem;
+        }
+        .admin-methods-area .form-row {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .admin-methods-area .form-row .form-group {
+            flex: 1;
+            min-width: 150px;
+            margin-bottom: 0;
+        }
+        .admin-methods-area .form-row .btn {
+            width: auto;
+            padding: 0.7rem 1.5rem;
+            margin-bottom: 0;
+            flex-shrink: 0;
+        }
+        .deposit-methods-list {
+            margin-top: 0.5rem;
+        }
+
+        .bank-info-saved {
+            background: var(--success-light);
+            border: 1px solid var(--success);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .bank-info-saved .bank-label {
+            font-weight: 600;
+            color: var(--success);
+            font-size: 0.8rem;
+        }
+        .bank-info-saved .bank-value {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.95rem;
+            background: var(--white);
+            padding: 0.2rem 0.8rem;
+            border-radius: 0.3rem;
+            border: 1px solid var(--border);
+        }
+        .bank-info-saved .bank-edit-btn {
+            margin-left: auto;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0.3rem;
+            padding: 0.2rem 0.8rem;
+            cursor: pointer;
+            font-size: 0.7rem;
+            color: var(--text-light);
+            transition: 0.2s;
+        }
+        .bank-info-saved .bank-edit-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .min-config-area {
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+        .min-config-area .form-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .min-config-area .form-row .form-group {
+            flex: 1;
+            min-width: 120px;
+            margin-bottom: 0;
+        }
+        .min-config-area .form-row .btn {
+            width: auto;
+            padding: 0.5rem 1.5rem;
+        }
+        .min-info {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+        .min-info strong {
+            color: var(--primary);
+        }
+        .user-min-edit {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 0.3rem;
+        }
+        .user-min-edit input {
+            width: 80px;
+            padding: 0.2rem 0.4rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+        }
+        .user-min-edit .btn {
+            width: auto;
+            padding: 0.1rem 0.8rem;
+            font-size: 0.7rem;
+        }
+        .user-min-label {
+            font-size: 0.7rem;
+            color: var(--text-light);
+        }
+
+        .admin-planos-area {
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+        .plano-admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 0.6rem 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 0.4rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .plano-admin-item .plano-info {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        .plano-admin-item .plano-info strong {
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+        .plano-admin-item .plano-info span {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        .plano-admin-item .plano-actions {
+            display: flex;
+            gap: 0.4rem;
+        }
+        .plano-admin-item .plano-actions .btn {
+            width: auto;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- AUTH -->
+    <div id="authScreen" class="screen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <h1>BDI <small>Banco Digital de Investimentos</small></h1>
+                <span class="badge-bdi">🔒 Angola · Regulado</span>
+            </div>
+
+            <!-- Login -->
+            <div id="loginFormContainer">
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="input-group"><label>Número de Telefone</label><input type="tel" id="loginPhone" placeholder="9xx xxx xxx" required autocomplete="tel"></div>
+                    <div class="input-group">
+                        <label>Senha</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+                            <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)" aria-label="Mostrar senha">👁️</button>
+                        </div>
+                    </div>
+                    <a class="forgot-password-link" onclick="showResetPassword()">🔑 Esqueceu a senha?</a>
+                    <button type="submit" class="btn btn-primary" id="loginBtn"><span>🔐</span> Acessar BDI</button>
+                </form>
+                <div class="auth-divider">ou</div>
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="input-group"><label>Nome Completo</label><input type="text" id="regName" placeholder="Ex: Joaquim Silva" required autocomplete="name"></div>
+                    <div class="input-group"><label>Número de Telefone</label><input type="tel" id="regPhone" placeholder="9xx xxx xxx" required autocomplete="tel"></div>
+                    <div class="input-group">
+                        <label>Senha</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="regPassword" placeholder="••••••••" required autocomplete="new-password" minlength="6">
+                            <button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)" aria-label="Mostrar senha">👁️</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success" id="registerBtn"><span>📝</span> Criar Conta BDI</button>
+                </form>
+            </div>
+
+            <!-- Reset Password -->
+            <div id="resetPasswordContainer" class="hidden">
+                <h3 style="margin-bottom:0.5rem; color:var(--primary);">🔑 Recuperar Senha</h3>
+                <p style="font-size:0.9rem; color:var(--text-light); margin-bottom:1rem;">Digite os <strong>últimos 8 dígitos</strong> do seu número de telefone para redefinir a senha.</p>
+                <div class="reset-password-info">
+                    <span>ℹ️ Uma <strong>nova senha</strong> será gerada automaticamente e você poderá alterá-la após o login.</span>
+                </div>
+                <form onsubmit="handleResetPassword(event)">
+                    <div class="input-group">
+                        <label>Últimos 8 dígitos do telefone</label>
+                        <input type="tel" id="resetPhoneSuffix" placeholder="Ex: 12345678" required autocomplete="off" maxlength="8">
+                        <small style="display:block; margin-top:0.3rem; color:var(--text-light);">Digite apenas os 8 últimos números do telefone cadastrado.</small>
+                    </div>
+                    <button type="submit" class="btn btn-warning" id="resetBtn"><span>🔄</span> Redefinir Senha</button>
+                </form>
+                <a class="back-to-login" onclick="showLoginForm()">← Voltar ao Login</a>
+            </div>
+
+            <p style="text-align:center; margin-top:1.2rem; font-size:0.7rem; color:var(--text-light);">Ao continuar, você aceita os Termos de Uso do BDI</p>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="appScreen" class="screen hidden">
+        <div class="app-layout">
+            <aside class="sidebar">
+                <div class="sidebar-brand">BDI<span>·Invest</span></div>
+                <nav class="sidebar-nav">
+                    <button class="nav-item active" data-view="home" onclick="showView('home', this)"><span class="icon">🏠</span> Início</button>
+                    <button class="nav-item" data-view="invest" onclick="showView('invest', this)"><span class="icon">📈</span> Investir</button>
+                    <button class="nav-item" data-view="deposit" onclick="showView('deposit', this)"><span class="icon">💰</span> Depósito</button>
+                    <button class="nav-item" data-view="withdraw" onclick="showView('withdraw', this)"><span class="icon">🏦</span> Saque</button>
+                    <button class="nav-item" data-view="transactions" onclick="showView('transactions', this)"><span class="icon">📊</span> Transações</button>
+                    <button class="nav-item" data-view="globalhistory" onclick="showView('globalhistory', this)"><span class="icon">🌍</span> Histórico Global</button>
+                    <button class="nav-item" data-view="chat" onclick="showView('chat', this)"><span class="icon">💬</span> Chat</button>
+                    <button class="nav-item admin-only hidden" data-view="admin" onclick="showView('admin', this)" style="border-top:2px solid var(--warning); margin-top:0.6rem; padding-top:0.8rem;">
+                        <span class="icon">🛡️</span> Admin BDI <span class="admin-badge">ADMIN</span>
+                    </button>
+                    <button class="nav-item logout" onclick="logout()"><span class="icon">🚪</span> Sair</button>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="page-header">
+                    <div class="flex-between">
+                        <div><h2>Olá, <span id="userNameDisplay"></span> 👋</h2><p id="currentDate" style="color:var(--text-light);"></p></div>
+                        <div style="display:flex; gap:0.5rem;"><span class="badge badge-success">Online</span><span id="adminBadge" class="badge badge-warning hidden">Admin</span></div>
+                    </div>
+                    <div id="comunicadoGlobal"></div>
+                </header>
+
+                <!-- HOME -->
+                <div id="view-home" class="view">
+                    <div class="grid">
+                        <div class="card balance-card">
+                            <div class="balance-label">Saldo Total · BDI</div>
+                            <div class="balance-amount" id="balanceDisplay">0,00 Kz</div>
+                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;"><span style="background:rgba(255,255,255,0.08); padding:0.2rem 0.8rem; border-radius:2rem; font-size:0.7rem;">🇦🇴 AO06 0000 0000 1234 5678 9012 3</span></div>
+                            <div class="balance-actions">
+                                <button class="btn btn-sm" onclick="showView('deposit', document.querySelector('[data-view=\"deposit\"]'))">+ Depósito</button>
+                                <button class="btn btn-sm" onclick="showView('withdraw', document.querySelector('[data-view=\"withdraw\"]'))">- Saque</button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><h4>📌 Atividade Recente</h4><span class="badge badge-warning">Últimos 7 dias</span></div>
+                            <div id="homeActiveList"><div class="empty-state"><div class="icon">📭</div><p>Nenhum investimento ativo.</p></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INVEST -->
+                <div id="view-invest" class="view hidden">
+                    <div class="card"><div class="card-header"><h4>📊 Meus Investimentos</h4><span class="badge badge-primary" id="investCount">0 ativos</span></div>
+                    <div id="active-investments-list"><div class="empty-state"><div class="icon">📭</div><h4>Nenhum plano ativo</h4><p>Invista num plano abaixo</p></div></div></div>
+                    <div class="card mt-2"><div class="card-header"><h4>🚀 Planos de Rendimento BDI</h4><span class="badge badge-success">Ativos</span></div>
+                    <div class="plans-table-wrap"><table class="plans-table"><thead><tr><th>Plano</th><th>Duração</th><th>Retorno Final</th><th style="text-align:center;">Ação</th></tr></thead><tbody id="plansBody"></tbody></table></div></div>
+                </div>
+
+                <!-- DEPOSIT -->
+                <div id="view-deposit" class="view hidden">
+                    <div class="card max-w-md">
+                        <h3 style="margin-bottom:0.3rem;">💰 Depósito BDI</h3>
+                        <p class="text-muted" style="font-size:0.9rem; margin-bottom:1.2rem;">Preencha os dados e clique no botão abaixo para solicitar o depósito e enviar o comprovativo via WhatsApp.</p>
+                        
+                        <div id="depositMinInfo" class="min-info"></div>
+                        
+                        <div id="depositMethodsContainer">
+                            <!-- Métodos serão renderizados aqui -->
+                        </div>
+                        
+                        <div class="form-group"><label>Montante (Kz)</label><input type="number" id="depAmount" placeholder="Ex: 5.000" min="100" step="100"></div>
+                        <div class="form-group"><label>Nome do Depositante</label><input type="text" id="depName" placeholder="Seu nome" value=""></div>
+                        <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.5rem;">
+                            <button class="btn btn-whatsapp" onclick="sendWhatsAppDeposit()" id="whatsappBtn"><span>💬</span> Enviar Comprovativo via WhatsApp e Solicitar Depósito</button>
+                        </div>
+                        <p style="font-size:0.7rem; color:var(--text-light); text-align:center; margin-top:1rem;">Ao clicar, o pedido de depósito é registado e uma mensagem pré-preenchida será aberta no WhatsApp para envio do comprovativo.</p>
+                    </div>
+                </div>
+
+                <!-- WITHDRAW -->
+                <div id="view-withdraw" class="view hidden">
+                    <div class="card max-w-md">
+                        <h3 style="margin-bottom:0.3rem;">🏦 Levantamento</h3>
+                        <p class="text-muted" style="font-size:0.9rem; margin-bottom:1.2rem;">Envio para o IBAN após aprovação.</p>
+                        
+                        <div id="withdrawMinInfo" class="min-info"></div>
+                        
+                        <div id="savedIbanContainer"></div>
+                        
+                        <div class="form-group">
+                            <label>Valor (Kz)</label>
+                            <input type="number" id="withAmount" placeholder="Ex: 10.000" min="1000" step="100">
+                        </div>
+                        <div class="form-group" id="ibanInputGroup">
+                            <label>IBAN de Destino</label>
+                            <input type="text" id="withIBAN" placeholder="AO06 0000 0000 0000 0000 0000 0">
+                            <small style="display:block; margin-top:0.3rem; color:var(--text-light);">Formato: AO06 0000 0000 0000 0000 0000 0 (4 em 4 dígitos)</small>
+                        </div>
+                        <div class="form-group" id="bankNameGroup">
+                            <label>Nome do Banco</label>
+                            <input type="text" id="withBankName" placeholder="Ex: Banco Nacional de Angola">
+                            <small style="display:block; margin-top:0.3rem; color:var(--text-light);">Digite o nome do banco para o qual deseja transferir.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição do Saque (opcional)</label>
+                            <input type="text" id="withDescription" placeholder="Ex: Pagamento de fatura, compra, etc." maxlength="200">
+                            <small style="display:block; margin-top:0.3rem; color:var(--text-light);">Esta descrição aparecerá no histórico global.</small>
+                        </div>
+                        <div style="display:flex; gap:0.5rem; margin-top:0.5rem; flex-wrap:wrap;">
+                            <button class="btn btn-primary" onclick="handleWithdraw()" id="withdrawBtn" style="flex:1;"><span>📤</span> Solicitar Saque</button>
+                            <button class="btn btn-outline btn-sm" onclick="saveIban()" id="saveIbanBtn" style="flex:0.5; min-width:120px;">💾 Salvar IBAN</button>
+                        </div>
+                        <p style="font-size:0.7rem; color:var(--text-light); text-align:center; margin-top:1rem;">Taxa: 0,5% · Aguarde aprovação</p>
+                    </div>
+                </div>
+
+                <!-- TRANSACTIONS -->
+                <div id="view-transactions" class="view hidden">
+                    <div class="card"><div class="card-header"><h4>📋 Extrato BDI</h4><span class="badge badge-primary" id="txCount">0</span></div>
+                    <div id="transactionsList"><div class="empty-state"><div class="icon">📭</div><p>Nenhuma transação registrada.</p></div></div></div>
+                </div>
+
+                <!-- GLOBAL HISTORY -->
+                <div id="view-globalhistory" class="view hidden">
+                    <div class="card">
+                        <div class="card-header"><h4>🌍 Histórico Global BDI</h4><span class="badge badge-success">Todos os Utilizadores</span></div>
+                        <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:1rem;">Aqui estão todas as transações aprovadas de todos os utilizadores do BDI.</p>
+                        <div id="globalHistoryList"><div class="empty-state"><div class="icon">📭</div><p>Nenhuma transação aprovada registrada.</p></div></div>
+                    </div>
+                </div>
+
+                <!-- CHAT (User) -->
+                <div id="view-chat" class="view hidden">
+                    <div class="card">
+                        <div class="card-header"><h4>💬 Chat BDI</h4><span class="badge badge-primary">Suporte</span></div>
+                        <div id="userChatContainer">
+                            <div class="chat-container" id="userChatBox">
+                                <div class="chat-messages" id="userChatMessages">
+                                    <div class="empty-state" style="padding:1rem;"><p>Nenhuma mensagem ainda.</p></div>
+                                </div>
+                                <div class="chat-input-row">
+                                    <input type="text" id="userChatInput" placeholder="Digite sua mensagem..." maxlength="500">
+                                    <button class="btn btn-primary btn-sm" onclick="sendUserMessage()">Enviar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p style="font-size:0.7rem; color:var(--text-light); margin-top:0.5rem;">Você pode apagar qualquer mensagem (inclusive comunicados) clicando no 🗑️.</p>
+                    </div>
+                </div>
+
+                <!-- ADMIN -->
+                <div id="view-admin" class="view admin-only hidden">
+                    <div class="card"><div class="card-header"><h4>🛡️ Painel Administrativo BDI</h4><span class="badge badge-warning">ADMIN</span></div>
+                    <div class="stats-grid" id="adminStats">
+                        <div class="stat-item"><div class="number" id="adminTotalUsers">0</div><div class="label">Total de Usuários</div></div>
+                        <div class="stat-item"><div class="number" id="adminTotalBalance">0 Kz</div><div class="label">Saldo Total</div></div>
+                        <div class="stat-item"><div class="number" id="adminPendingDeposits">0</div><div class="label">Depósitos Pendentes</div></div>
+                        <div class="stat-item"><div class="number" id="adminPendingWithdraws">0</div><div class="label">Saques Pendentes</div></div>
+                    </div></div>
+
+                    <!-- CONFIGURAÇÕES GLOBAIS DE MÍNIMOS -->
+                    <div class="card mt-2">
+                        <div class="card-header"><h4>⚙️ Configurações Globais</h4><span class="badge badge-info">Mínimos</span></div>
+                        <div class="min-config-area">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Mínimo Depósito (Kz)</label>
+                                    <input type="number" id="globalMinDeposit" min="0" step="100">
+                                </div>
+                                <div class="form-group">
+                                    <label>Mínimo Saque (Kz)</label>
+                                    <input type="number" id="globalMinWithdraw" min="0" step="100">
+                                </div>
+                                <button class="btn btn-primary" onclick="saveGlobalMins()">💾 Salvar Globais</button>
+                            </div>
+                            <p style="font-size:0.75rem; color:var(--text-light); margin-top:0.5rem;">Estes valores serão aplicados a todos os utilizadores que não tiverem valores específicos definidos.</p>
+                        </div>
+                    </div>
+
+                    <!-- GESTÃO DE PLANOS DE INVESTIMENTO -->
+                    <div class="card mt-2">
+                        <div class="card-header"><h4>📈 Gestão de Planos de Investimento</h4><span class="badge badge-primary">Admin</span></div>
+                        <div class="admin-planos-area">
+                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+                                <span style="font-size:0.85rem; color:var(--text-light);">Gerencie os planos disponíveis para investimento.</span>
+                                <button class="btn btn-success btn-sm" onclick="showAddPlanoModal()">➕ Adicionar Plano</button>
+                            </div>
+                            <div id="adminPlanosList">
+                                <div class="empty-state" style="padding:0.5rem;"><p style="font-size:0.8rem;">Carregando planos...</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CHAT ADMIN -->
+                    <div class="card mt-2">
+                        <div class="card-header"><h4>💬 Chat Admin → Usuários</h4><span class="badge badge-primary">Mensagens</span></div>
+                        <div id="adminChatArea">
+                            <div class="admin-chat-users" id="adminUserList"></div>
+                            <div class="chat-container" id="adminChatBox">
+                                <div class="chat-messages" id="adminChatMessages">
+                                    <div class="empty-state" style="padding:1rem;"><p>Selecione um usuário para conversar</p></div>
+                                </div>
+                                <div class="chat-input-row">
+                                    <input type="text" id="adminChatInput" placeholder="Digite sua mensagem..." maxlength="500">
+                                    <button class="btn btn-primary btn-sm" onclick="sendAdminMessage()">Enviar</button>
+                                    <button class="btn btn-success btn-sm" onclick="sendAdminBroadcast()">📢 Todos</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p style="font-size:0.7rem; color:var(--text-light); margin-top:0.5rem;">Selecione um usuário, digite e envie. "Todos" envia para todos os utilizadores. O admin pode apagar qualquer mensagem (inclusive comunicados).</p>
+                    </div>
+
+                    <!-- COMUNICADOS -->
+                    <div class="card mt-2">
+                        <div class="card-header"><h4>📢 Enviar Comunicado a Todos</h4><span class="badge badge-info">Anúncio</span></div>
+                        <div class="admin-comunicado-area">
+                            <div class="form-group" style="margin-bottom:0.8rem;">
+                                <label>Título do Comunicado</label>
+                                <input type="text" id="comunicadoTitle" placeholder="Ex: Atenção, novos planos disponíveis!" maxlength="100">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0.8rem;">
+                                <label>Mensagem</label>
+                                <input type="text" id="comunicadoText" placeholder="Digite o comunicado para todos os usuários..." maxlength="500">
+                            </div>
+                            <button class="btn btn-warning" onclick="sendComunicado()"><span>📢</span> Enviar Comunicado para Todos</button>
+                            <p style="font-size:0.7rem; color:var(--text-light); margin-top:0.5rem;">O comunicado aparecerá no topo da página inicial de todos os utilizadores.</p>
+                        </div>
+                        <div id="comunicadosList" style="margin-top:1rem; border-top:1px solid var(--border); padding-top:1rem;">
+                            <p style="font-size:0.8rem; font-weight:600; margin-bottom:0.5rem;">📋 Histórico de Comunicados</p>
+                            <div id="comunicadosHistory"><div class="empty-state" style="padding:0.5rem;"><p style="font-size:0.8rem;">Nenhum comunicado enviado.</p></div></div>
+                        </div>
+                    </div>
+
+                    <!-- GESTÃO DE MÉTODOS DE DEPÓSITO -->
+                    <div class="card mt-2">
+                        <div class="card-header"><h4>🏦 Gestão de Métodos de Depósito</h4><span class="badge badge-primary">Admin</span></div>
+                        <div class="admin-methods-area">
+                            <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:0.8rem;">Adicione ou remova métodos de depósito (IBAN e número de Express) que aparecerão para todos os utilizadores.</p>
+                            <div class="form-row">
+                                <div class="form-group" style="flex:2; min-width:200px;">
+                                    <label>Descrição do Método</label>
+                                    <input type="text" id="newMethodDesc" placeholder="Ex: Multicaixa Express - Número" maxlength="100">
+                                </div>
+                                <div class="form-group" style="flex:2; min-width:200px;">
+                                    <label>Valor (IBAN ou Número)</label>
+                                    <input type="text" id="newMethodValue" placeholder="Ex: 949 097 324 ou AO06 0000..." maxlength="100">
+                                </div>
+                                <div class="form-group" style="flex:1; min-width:120px;">
+                                    <label>Tipo</label>
+                                    <select id="newMethodType">
+                                        <option value="express">📱 Express</option>
+                                        <option value="iban">🏧 IBAN</option>
+                                        <option value="atm">🏦 ATM</option>
+                                        <option value="other">📌 Outro</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-success" onclick="addDepositMethod()" style="flex-shrink:0; margin-bottom:0; align-self:flex-end;">➕ Adicionar</button>
+                            </div>
+                        </div>
+                        <div class="deposit-methods-list" id="adminDepositMethodsList">
+                            <p style="font-size:0.8rem; font-weight:600; margin:1rem 0 0.5rem;">📋 Métodos Ativos</p>
+                            <div id="depositMethodsList"><div class="empty-state" style="padding:0.5rem;"><p style="font-size:0.8rem;">Nenhum método adicionado.</p></div></div>
+                        </div>
+                    </div>
+
+                    <!-- DEPÓSITOS E SAQUES PENDENTES -->
+                    <div class="card mt-2"><div class="card-header"><h4>📥 Depósitos Pendentes</h4><span class="badge badge-warning" id="pendingDepositsCount">0</span></div>
+                    <div id="pendingDepositsList"><div class="empty-state"><div class="icon">📭</div><p>Nenhum depósito pendente.</p></div></div></div>
+                    <div class="card mt-2"><div class="card-header"><h4>📤 Saques Pendentes</h4><span class="badge badge-warning" id="pendingWithdrawsCount">0</span></div>
+                    <div id="pendingWithdrawsList"><div class="empty-state"><div class="icon">📭</div><p>Nenhum saque pendente.</p></div></div></div>
+                    <div class="card mt-2"><div class="card-header"><h4>👥 Utilizadores BDI</h4><span class="badge badge-primary" id="usersListCount">0</span></div>
+                    <div id="usersList"><div class="empty-state"><div class="icon">📭</div><p>Nenhum utilizador.</p></div></div></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="modal" class="modal-overlay hidden" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-title" id="modalTitle">Título</div>
+            <div class="modal-body" id="modalBody">Conteúdo</div>
+            <div class="modal-footer">
+                <button class="btn btn-outline btn-sm" onclick="closeModal()">Fechar</button>
+                <button class="btn btn-primary btn-sm" id="modalActionBtn" onclick="closeModal()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DECLARAÇÃO DE VARIÁVEIS GLOBAIS =====
+        let currentUser = null;
+        let timerInterval = null;
+        let adminSelectedUser = null;
+        let hourlyProfitInterval = null;
+
+        // ===== DATA =====
+        const DB_KEY = 'bdi_users';
+        const ADMIN_PHONE = '949097324';
+        const ADMIN_PASSWORD = '332211';
+        const ADMIN_WHATSAPP = '949097324';
+        const GLOBAL_HISTORY_KEY = 'bdi_global_history';
+        const DEPOSIT_METHODS_KEY = 'bdi_deposit_methods';
+        const PLANOS_KEY = 'bdi_planos';
+
+        // PLANOS PADRÃO
+        function getPlanosPadrao() {
+            return [
+                { id: 1, inv: 1000, tempo: '3 dias', ret: '2.600 KZ', ms: 3 * 24 * 60 * 60 * 1000, percent: 160, tipo: 'curto' },
+                { id: 2, inv: 3000, tempo: '7 dias', ret: '6.000 KZ', ms: 7 * 24 * 60 * 60 * 1000, percent: 100, tipo: 'curto' },
+                { id: 3, inv: 5000, tempo: '7 dias', ret: '11.500 KZ', ms: 7 * 24 * 60 * 60 * 1000, percent: 130, tipo: 'curto' },
+                { id: 4, inv: 10000, tempo: '30 dias', ret: '17.000 KZ', ms: 30 * 24 * 60 * 60 * 1000, percent: 70, tipo: 'longo' },
+                { id: 5, inv: 40000, tempo: '30 dias', ret: '75.000 KZ', ms: 30 * 24 * 60 * 60 * 1000, percent: 87.5, tipo: 'longo' }
+            ];
+        }
+
+        function getPlanos() {
+            try {
+                const data = JSON.parse(localStorage.getItem(PLANOS_KEY));
+                if (Array.isArray(data) && data.length > 0) return data;
+            } catch {}
+            const padrao = getPlanosPadrao();
+            localStorage.setItem(PLANOS_KEY, JSON.stringify(padrao));
+            return padrao;
+        }
+
+        function savePlanos(planos) {
+            localStorage.setItem(PLANOS_KEY, JSON.stringify(planos));
+        }
+
+        function addPlano(plano) {
+            const planos = getPlanos();
+            const maxId = planos.reduce((max, p) => p.id > max ? p.id : max, 0);
+            plano.id = maxId + 1;
+            planos.push(plano);
+            savePlanos(planos);
+            return plano;
+        }
+
+        function updatePlano(id, novosDados) {
+            const planos = getPlanos();
+            const index = planos.findIndex(p => p.id === id);
+            if (index === -1) return null;
+            const updated = { ...planos[index], ...novosDados, id: planos[index].id };
+            planos[index] = updated;
+            savePlanos(planos);
+            return updated;
+        }
+
+        function deletePlano(id) {
+            let planos = getPlanos();
+            planos = planos.filter(p => p.id !== id);
+            savePlanos(planos);
+            return planos;
+        }
+
+        function renderPlanosInvest() {
+            const body = document.getElementById('plansBody');
+            const planos = getPlanos();
+            if (planos.length === 0) {
+                body.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-light); padding:1rem;">Nenhum plano disponível no momento.</td></tr>`;
+                return;
+            }
+            body.innerHTML = planos.map(p => `
+                <tr><td><strong>${p.inv.toLocaleString('pt-AO')} Kz</strong></td><td>${p.tempo}</td><td class="plan-return">${p.ret} <small style="color:var(--text-light);font-weight:400;">(+${p.percent}%)</small></td>
+                <td style="text-align:center;"><button class="btn btn-primary btn-sm" onclick="investirPlano(${p.id})">Investir</button></td></tr>
+            `).join('');
+        }
+
+        function renderAdminPlanosList() {
+            const container = document.getElementById('adminPlanosList');
+            if (!currentUser || !currentUser.isAdmin) {
+                container.innerHTML = `<div class="empty-state" style="padding:0.5rem;"><p style="font-size:0.8rem;">Apenas administradores podem ver esta lista.</p></div>`;
+                return;
+            }
+            const planos = getPlanos();
+            if (planos.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="padding:0.5rem;"><p style="font-size:0.8rem;">Nenhum plano cadastrado. Adicione um plano acima.</p></div>`;
+                return;
+            }
+            container.innerHTML = planos.map(p => `
+                <div class="plano-admin-item">
+                    <div class="plano-info">
+                        <strong>${p.inv.toLocaleString('pt-AO')} Kz</strong>
+                        <span>⏱️ ${p.tempo}</span>
+                        <span>💰 ${p.ret}</span>
+                        <span>📈 +${p.percent}%</span>
+                        <span style="font-size:0.7rem;background:${p.tipo === 'longo' ? 'var(--warning-light)' : 'var(--bg)'};padding:0.1rem 0.6rem;border-radius:2rem;">${p.tipo === 'longo' ? '⏰ Lucro por Hora' : '📊 Retorno Final'}</span>
+                    </div>
+                    <div class="plano-actions">
+                        <button class="btn btn-primary btn-xs" onclick="showEditPlanoModal(${p.id})">✏️ Editar</button>
+                        <button class="btn btn-danger btn-xs" onclick="deletePlanoAction(${p.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAllPlanos() {
+            renderPlanosInvest();
+            if (currentUser && currentUser.isAdmin) renderAdminPlanosList();
+        }
+
+        function investirPlano(planoId) {
+            if (!currentUser) { showToast('Faça login primeiro.', 'error'); return; }
+            const planos = getPlanos();
+            const plano = planos.find(p => p.id === planoId);
+            if (!plano) { showToast('Plano não encontrado.', 'error'); return; }
+            if (currentUser.balance < plano.inv) {
+                showToast(`Saldo insuficiente. Necessita ${plano.inv.toLocaleString('pt-AO')} Kz.`, 'error', '❌ Saldo Insuficiente');
+                return;
+            }
+            
+            // Verificar se o plano é de 30 dias (tipo: longo)
+            const isLongo = plano.tipo === 'longo';
+            let retornoInfo = '';
+            let totalReturn = 0;
+            
+            if (isLongo) {
+                // Para planos de 30 dias, calculamos lucro por hora
+                const valorRetorno = parseFloat(plano.ret.replace(/[^0-9,]/g, '').replace(',', '.'));
+                const horasTotais = 30 * 24;
+                const lucroPorHora = valorRetorno / horasTotais;
+                const lucroPorHoraFormatado = lucroPorHora.toFixed(2).replace('.', ',');
+                retornoInfo = `
+                    <p style="color:var(--primary-light);font-weight:600;margin-top:0.5rem;">
+                        ⏰ Lucro por hora: <strong>${lucroPorHoraFormatado} Kz</strong>
+                    </p>
+                    <p style="color:var(--text-light);font-size:0.85rem;">
+                        Total acumulado ao final de 30 dias: ${plano.ret}
+                    </p>
+                `;
+                totalReturn = valorRetorno;
+            } else {
+                retornoInfo = `
+                    <p style="color:var(--success);font-weight:600;margin-top:0.5rem;">Retorno final: ${plano.ret}</p>
+                `;
+                totalReturn = parseFloat(plano.ret.replace(/[^0-9,]/g, '').replace(',', '.'));
+            }
+            
+            openModal('Confirmar Investimento BDI',
+                `<p>Investir <strong>${plano.inv.toLocaleString('pt-AO')} Kz</strong> no plano de <strong>${plano.tempo}</strong>.</p>
+                ${retornoInfo}
+                <p style="color:var(--text-light);font-size:0.9rem;">Saldo: ${currentUser.balance.toLocaleString('pt-AO')} Kz</p>
+                ${isLongo ? '<p style="font-size:0.8rem;color:var(--text-light);margin-top:0.5rem;">🔄 Os lucros serão creditados automaticamente a cada hora.</p>' : ''}`,
+                'Confirmar Investimento', () => {
+                    currentUser.balance -= plano.inv;
+                    
+                    const novoInvestimento = {
+                        id: Date.now(), 
+                        nome: `Plano ${plano.inv.toLocaleString('pt-AO')} Kz`,
+                        endTime: Date.now() + plano.ms, 
+                        retorno: plano.ret, 
+                        invested: plano.inv,
+                        startDate: new Date().toISOString(), 
+                        completed: false,
+                        tipo: plano.tipo || 'curto',
+                        planoId: plano.id,
+                        totalReturn: totalReturn,
+                        lastHourlyProfit: Date.now(), // Para controle do lucro por hora
+                        totalEarned: 0 // Total já ganho em lucros por hora
+                    };
+                    
+                    currentUser.activeInvestments.push(novoInvestimento);
+                    currentUser.transactions = currentUser.transactions || [];
+                    currentUser.transactions.push({
+                        type: 'investment', amount: plano.inv,
+                        description: `Investimento ${plano.inv.toLocaleString('pt-AO')} Kz - ${plano.tempo}`,
+                        date: new Date().toISOString()
+                    });
+                    
+                    const users = getUsers();
+                    users[currentUser.phone] = currentUser;
+                    saveUsers(users);
+                    updateUI();
+                    
+                    if (isLongo) {
+                        showToast(`Investimento de ${plano.inv.toLocaleString('pt-AO')} Kz iniciado! Lucro por hora: ${(totalReturn/(30*24)).toFixed(2)} Kz/hora`, 'success', '🚀 Investimento Ativo com Lucro por Hora');
+                    } else {
+                        showToast(`Investimento de ${plano.inv.toLocaleString('pt-AO')} Kz iniciado!`, 'success', '🚀 Investimento Ativo');
+                    }
+                }
+            );
+        }
+
+        function showAddPlanoModal() {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem adicionar planos.', 'error');
+                return;
+            }
+            const body = `
+                <div class="form-group">
+                    <label>Valor de Investimento (Kz)</label>
+                    <input type="number" id="modalPlanoInv" placeholder="Ex: 2000" min="100" step="100" required>
+                </div>
+                <div class="form-group">
+                    <label>Duração (dias)</label>
+                    <input type="number" id="modalPlanoDias" placeholder="Ex: 7" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Retorno (Kz)</label>
+                    <input type="number" id="modalPlanoRet" placeholder="Ex: 4000" min="1" step="100" required>
+                </div>
+                <div class="form-group">
+                    <label>Percentual (%)</label>
+                    <input type="number" id="modalPlanoPercent" placeholder="Ex: 100" min="0" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Plano</label>
+                    <select id="modalPlanoTipo">
+                        <option value="curto">📊 Retorno Final (pagamento único)</option>
+                        <option value="longo">⏰ Lucro por Hora (pagamento contínuo)</option>
+                    </select>
+                </div>
+                <p style="font-size:0.8rem; color:var(--text-light);">Planos de 30 dias são recomendados para "Lucro por Hora".</p>
+            `;
+            openModal('➕ Adicionar Novo Plano', body, 'Adicionar Plano', () => {
+                const inv = parseInt(document.getElementById('modalPlanoInv').value);
+                const dias = parseInt(document.getElementById('modalPlanoDias').value);
+                const ret = parseInt(document.getElementById('modalPlanoRet').value);
+                const percent = parseFloat(document.getElementById('modalPlanoPercent').value);
+                const tipo = document.getElementById('modalPlanoTipo').value;
+                if (!inv || inv < 100) { showToast('Valor de investimento inválido (mínimo 100 Kz).', 'warning'); return; }
+                if (!dias || dias < 1) { showToast('Duração inválida (mínimo 1 dia).', 'warning'); return; }
+                if (!ret || ret < 1) { showToast('Retorno inválido (mínimo 1 Kz).', 'warning'); return; }
+                if (isNaN(percent) || percent < 0) { showToast('Percentual inválido.', 'warning'); return; }
+                const tempoStr = dias === 1 ? '1 dia' : `${dias} dias`;
+                const retStr = ret.toLocaleString('pt-AO') + ' KZ';
+                const ms = dias * 24 * 60 * 60 * 1000;
+                const novoPlano = { inv, tempo: tempoStr, ret: retStr, ms, percent, tipo };
+                addPlano(novoPlano);
+                renderAllPlanos();
+                showToast('Plano adicionado com sucesso!', 'success', '✅ Plano Adicionado');
+            });
+        }
+
+        function showEditPlanoModal(planoId) {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem editar planos.', 'error');
+                return;
+            }
+            const planos = getPlanos();
+            const plano = planos.find(p => p.id === planoId);
+            if (!plano) { showToast('Plano não encontrado.', 'error'); return; }
+            const diasMatch = plano.tempo.match(/(\d+)/);
+            const dias = diasMatch ? parseInt(diasMatch[1]) : 1;
+            const retMatch = plano.ret.match(/([\d.]+)/);
+            const retNum = retMatch ? parseFloat(retMatch[1].replace('.', '')) : plano.inv;
+            const body = `
+                <div class="form-group">
+                    <label>Valor de Investimento (Kz)</label>
+                    <input type="number" id="modalPlanoInv" value="${plano.inv}" min="100" step="100" required>
+                </div>
+                <div class="form-group">
+                    <label>Duração (dias)</label>
+                    <input type="number" id="modalPlanoDias" value="${dias}" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Retorno (Kz)</label>
+                    <input type="number" id="modalPlanoRet" value="${retNum}" min="1" step="100" required>
+                </div>
+                <div class="form-group">
+                    <label>Percentual (%)</label>
+                    <input type="number" id="modalPlanoPercent" value="${plano.percent}" min="0" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Plano</label>
+                    <select id="modalPlanoTipo">
+                        <option value="curto" ${plano.tipo === 'curto' ? 'selected' : ''}>📊 Retorno Final (pagamento único)</option>
+                        <option value="longo" ${plano.tipo === 'longo' ? 'selected' : ''}>⏰ Lucro por Hora (pagamento contínuo)</option>
+                    </select>
+                </div>
+                <p style="font-size:0.8rem; color:var(--text-light);">Planos de 30 dias são recomendados para "Lucro por Hora".</p>
+            `;
+            openModal(`✏️ Editar Plano (ID ${planoId})`, body, 'Salvar Alterações', () => {
+                const inv = parseInt(document.getElementById('modalPlanoInv').value);
+                const dias = parseInt(document.getElementById('modalPlanoDias').value);
+                const ret = parseInt(document.getElementById('modalPlanoRet').value);
+                const percent = parseFloat(document.getElementById('modalPlanoPercent').value);
+                const tipo = document.getElementById('modalPlanoTipo').value;
+                if (!inv || inv < 100) { showToast('Valor de investimento inválido (mínimo 100 Kz).', 'warning'); return; }
+                if (!dias || dias < 1) { showToast('Duração inválida (mínimo 1 dia).', 'warning'); return; }
+                if (!ret || ret < 1) { showToast('Retorno inválido (mínimo 1 Kz).', 'warning'); return; }
+                if (isNaN(percent) || percent < 0) { showToast('Percentual inválido.', 'warning'); return; }
+                const tempoStr = dias === 1 ? '1 dia' : `${dias} dias`;
+                const retStr = ret.toLocaleString('pt-AO') + ' KZ';
+                const ms = dias * 24 * 60 * 60 * 1000;
+                const atualizado = { inv, tempo: tempoStr, ret: retStr, ms, percent, tipo };
+                updatePlano(planoId, atualizado);
+                renderAllPlanos();
+                showToast('Plano atualizado com sucesso!', 'success', '✅ Plano Atualizado');
+            });
+        }
+
+        function deletePlanoAction(planoId) {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem remover planos.', 'error');
+                return;
+            }
+            openModal('🗑️ Remover Plano', 
+                '<p>Tem certeza que deseja remover este plano?<br><span style="font-size:0.85rem; color:var(--text-light);">Esta ação não afetará investimentos já realizados.</span></p>',
+                'Remover', () => {
+                    deletePlano(planoId);
+                    renderAllPlanos();
+                    showToast('Plano removido com sucesso.', 'success', '🗑️ Removido');
+                }
+            );
+        }
+
+        // ===== DEPOSIT METHODS =====
+        function getDepositMethods() {
+            try {
+                const data = JSON.parse(localStorage.getItem(DEPOSIT_METHODS_KEY));
+                if (Array.isArray(data) && data.length > 0) return data;
+            } catch {}
+            const defaults = [
+                { id: 'method_1', description: 'Multicaixa Express', value: '949 097 324', type: 'express', icon: '📱' },
+                { id: 'method_2', description: 'IBAN BDI', value: 'AO06 0000 0000 1234 5678 9012 3', type: 'iban', icon: '🏧' }
+            ];
+            localStorage.setItem(DEPOSIT_METHODS_KEY, JSON.stringify(defaults));
+            return defaults;
+        }
+
+        function saveDepositMethods(methods) {
+            localStorage.setItem(DEPOSIT_METHODS_KEY, JSON.stringify(methods));
+        }
+
+        function renderDepositMethods() {
+            const methods = getDepositMethods();
+            const container = document.getElementById('depositMethodsContainer');
+            const adminList = document.getElementById('depositMethodsList');
+            if (container) {
+                if (methods.length === 0) {
+                    container.innerHTML = `<div class="deposit-info"><p style="color:var(--text-light);">Nenhum método de depósito disponível no momento.</p></div>`;
+                } else {
+                    container.innerHTML = methods.map(m => `
+                        <div class="deposit-info" style="border-color:var(--primary);">
+                            <p style="margin-bottom:0.3rem; display:flex; align-items:center; gap:0.5rem;">
+                                <span style="font-size:1.2rem;">${m.icon || '💰'}</span>
+                                <strong>${m.description}</strong>
+                            </p>
+                            <p style="font-size:1.1rem; font-weight:700; color:var(--primary-dark); background:var(--white); padding:0.2rem 0.7rem; border-radius:0.5rem; display:inline-block; border:1px solid var(--border);">
+                                ${m.value}
+                            </p>
+                            ${m.type === 'iban' ? `<small style="display:block; margin-top:0.3rem;">📋 Utilize este IBAN para transferências.</small>` : ''}
+                            ${m.type === 'express' ? `<small style="display:block; margin-top:0.3rem;">📱 Utilize este número para depósitos via Express.</small>` : ''}
+                        </div>
+                    `).join('');
+                }
+            }
+            if (adminList) {
+                if (methods.length === 0) {
+                    adminList.innerHTML = `<div class="empty-state" style="padding:0.5rem;"><p style="font-size:0.8rem;">Nenhum método adicionado.</p></div>`;
+                } else {
+                    const typeLabels = { 'express': '📱 Express', 'iban': '🏧 IBAN', 'atm': '🏦 ATM', 'other': '📌 Outro' };
+                    adminList.innerHTML = methods.map(m => `
+                        <div class="deposit-method-item">
+                            <div class="method-info">
+                                <strong>${m.icon || '💰'} ${m.description}</strong>
+                                <span>${m.value} · ${typeLabels[m.type] || m.type}</span>
+                            </div>
+                            <div class="method-actions">
+                                <button class="btn btn-danger btn-xs" onclick="removeDepositMethod('${m.id}')">🗑️ Remover</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        function addDepositMethod() {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem adicionar métodos.', 'error');
+                return;
+            }
+            const description = document.getElementById('newMethodDesc').value.trim();
+            const value = document.getElementById('newMethodValue').value.trim();
+            const type = document.getElementById('newMethodType').value;
+            if (!description) { showToast('Digite uma descrição para o método.', 'warning'); return; }
+            if (!value) { showToast('Digite o valor (IBAN ou número).', 'warning'); return; }
+            const methods = getDepositMethods();
+            const icons = { 'express': '📱', 'iban': '🏧', 'atm': '🏦', 'other': '💰' };
+            methods.push({
+                id: 'method_' + Date.now(),
+                description: description,
+                value: value,
+                type: type,
+                icon: icons[type] || '💰'
+            });
+            saveDepositMethods(methods);
+            renderDepositMethods();
+            document.getElementById('newMethodDesc').value = '';
+            document.getElementById('newMethodValue').value = '';
+            showToast('Método de depósito adicionado com sucesso!', 'success', '✅ Método Adicionado');
+        }
+
+        function removeDepositMethod(methodId) {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem remover métodos.', 'error');
+                return;
+            }
+            openModal('Remover Método', 
+                '<p>Tem certeza que deseja remover este método de depósito?</p><p style="font-size:0.85rem; color:var(--text-light);">Esta ação afetará todos os utilizadores.</p>',
+                'Remover', () => {
+                    let methods = getDepositMethods();
+                    methods = methods.filter(m => m.id !== methodId);
+                    saveDepositMethods(methods);
+                    renderDepositMethods();
+                    showToast('Método removido com sucesso.', 'success', '🗑️ Removido');
+                }
+            );
+        }
+
+        // ===== USERS =====
+        function getUsers() {
+            try {
+                const data = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+                if (!data[ADMIN_PHONE]) {
+                    data[ADMIN_PHONE] = {
+                        name: 'Joaquim Joaquim', phone: ADMIN_PHONE, password: ADMIN_PASSWORD,
+                        balance: 100000, activeInvestments: [], transactions: [],
+                        isAdmin: true, createdAt: new Date().toISOString(),
+                        chat: [],
+                        comunicados: [],
+                        comunicadosDeletados: {},
+                        savedIban: 'AO06 0000 0000 1234 5678 9012 3',
+                        globalMinDeposit: 100,
+                        globalMinWithdraw: 1000
+                    };
+                    localStorage.setItem(DB_KEY, JSON.stringify(data));
+                }
+                if (data[ADMIN_PHONE]) {
+                    data[ADMIN_PHONE].isAdmin = true;
+                    if (data[ADMIN_PHONE].globalMinDeposit === undefined) data[ADMIN_PHONE].globalMinDeposit = 100;
+                    if (data[ADMIN_PHONE].globalMinWithdraw === undefined) data[ADMIN_PHONE].globalMinWithdraw = 1000;
+                }
+                return data;
+            } catch {
+                const data = {};
+                data[ADMIN_PHONE] = {
+                    name: 'Joaquim Joaquim', phone: ADMIN_PHONE, password: ADMIN_PASSWORD,
+                    balance: 100000, activeInvestments: [], transactions: [],
+                    isAdmin: true, createdAt: new Date().toISOString(),
+                    chat: [],
+                    comunicados: [],
+                    comunicadosDeletados: {},
+                    savedIban: 'AO06 0000 0000 1234 5678 9012 3',
+                    globalMinDeposit: 100,
+                    globalMinWithdraw: 1000
+                };
+                localStorage.setItem(DB_KEY, JSON.stringify(data));
+                return data;
+            }
+        }
+
+        function saveUsers(users) {
+            if (users[ADMIN_PHONE]) users[ADMIN_PHONE].isAdmin = true;
+            localStorage.setItem(DB_KEY, JSON.stringify(users));
+        }
+
+        function getGlobalHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(GLOBAL_HISTORY_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveGlobalHistory(history) {
+            localStorage.setItem(GLOBAL_HISTORY_KEY, JSON.stringify(history));
+        }
+
+        function addToGlobalHistory(entry) {
+            const history = getGlobalHistory();
+            history.push({
+                ...entry,
+                timestamp: new Date().toISOString()
+            });
+            if (history.length > 500) history.splice(0, history.length - 500);
+            saveGlobalHistory(history);
+        }
+
+        // ===== TOAST =====
+        function showToast(message, type = 'success', title = '') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const titles = { success: '✅ Sucesso', error: '❌ Erro', warning: '⚠️ Aviso' };
+            toast.innerHTML = `<div class="toast-title">${title || titles[type] || 'Notificação'}</div><div>${message}</div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function openModal(title, body, actionText = 'Confirmar', actionCallback = null) {
+            const modal = document.getElementById('modal');
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = body;
+            const actionBtn = document.getElementById('modalActionBtn');
+            actionBtn.textContent = actionText;
+            modal.classList.remove('hidden');
+            if (actionCallback) {
+                actionBtn.onclick = function(e) { e.stopPropagation(); actionCallback(); closeModal(); };
+            } else {
+                actionBtn.onclick = closeModal;
+            }
+        }
+
+        function closeModal(e) { 
+            if (e && e.target !== e.currentTarget) return; 
+            document.getElementById('modal').classList.add('hidden'); 
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; } else { input.type = 'password'; btn.textContent = '👁️'; }
+        }
+
+        function setLoading(btn, loading) {
+            if (loading) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Processando...'; } 
+            else { btn.disabled = false; btn.innerHTML = btn.getAttribute('data-original') || btn.textContent; }
+        }
+
+        // ===== RECUPERAÇÃO DE SENHA =====
+        function showResetPassword() {
+            document.getElementById('loginFormContainer').classList.add('hidden');
+            document.getElementById('resetPasswordContainer').classList.remove('hidden');
+        }
+
+        function showLoginForm() {
+            document.getElementById('resetPasswordContainer').classList.add('hidden');
+            document.getElementById('loginFormContainer').classList.remove('hidden');
+        }
+
+        function generateRandomPassword() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let password = '';
+            for (let i = 0; i < 8; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return password;
+        }
+
+        function handleResetPassword(e) {
+            e.preventDefault();
+            const btn = document.getElementById('resetBtn');
+            btn.setAttribute('data-original', btn.innerHTML);
+            setLoading(btn, true);
+            setTimeout(() => {
+                const suffix = document.getElementById('resetPhoneSuffix').value.trim();
+                if (!suffix || suffix.length !== 8) {
+                    showToast('Digite exatamente os 8 últimos dígitos do telefone.', 'error');
+                    setLoading(btn, false);
+                    return;
+                }
+                if (!/^\d+$/.test(suffix)) {
+                    showToast('Digite apenas números.', 'error');
+                    setLoading(btn, false);
+                    return;
+                }
+                const users = getUsers();
+                let foundUser = null, foundPhone = null;
+                for (const [phone, user] of Object.entries(users)) {
+                    const phoneDigits = phone.replace(/\D/g, '');
+                    const phoneSuffix = phoneDigits.slice(-8);
+                    if (phoneSuffix === suffix) {
+                        foundUser = user;
+                        foundPhone = phone;
+                        break;
+                    }
+                }
+                if (!foundUser) {
+                    showToast('Nenhum utilizador encontrado com estes 8 dígitos.', 'error');
+                    setLoading(btn, false);
+                    return;
+                }
+                if (foundUser.isAdmin) {
+                    showToast('A senha do administrador não pode ser redefinida desta forma.', 'warning');
+                    setLoading(btn, false);
+                    return;
+                }
+                const novaSenha = generateRandomPassword();
+                foundUser.password = novaSenha;
+                foundUser.passwordResetAt = new Date().toISOString();
+                users[foundPhone] = foundUser;
+                saveUsers(users);
+                openModal('🔑 Nova Senha Gerada',
+                    `<div style="text-align:center; padding:0.5rem;">
+                        <p style="font-size:0.95rem; color:var(--text-light);">Uma nova senha foi gerada para <strong>${foundUser.name}</strong></p>
+                        <p style="font-size:0.85rem; color:var(--text-light);">Telefone: <strong>${foundPhone}</strong></p>
+                        <div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); margin:1rem 0; border:2px dashed var(--primary);">
+                            <p style="font-size:1.8rem; font-weight:800; color:var(--primary); letter-spacing:2px; word-break:break-all;">${novaSenha}</p>
+                        </div>
+                        <p style="font-size:0.85rem; color:var(--text-light);">Use esta senha para acessar sua conta.<br>Após o login, você pode alterar a senha no painel de administração (se for admin).</p>
+                        <p style="font-size:0.8rem; color:var(--text-light); margin-top:0.8rem;">📱 Recomendamos guardar esta senha em local seguro.</p>
+                    </div>`,
+                    'Entrar com Nova Senha', () => {
+                        document.getElementById('loginPhone').value = foundPhone;
+                        document.getElementById('loginPassword').value = novaSenha;
+                        document.getElementById('resetPhoneSuffix').value = '';
+                        showLoginForm();
+                        setTimeout(() => {
+                            document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+                        }, 300);
+                    }
+                );
+                showToast(`Nova senha gerada para ${foundUser.name}!`, 'success', '🔑 Senha Redefinida');
+                document.getElementById('resetPhoneSuffix').value = '';
+                setLoading(btn, false);
+            }, 500);
+        }
+
+        // ===== WHATSAPP =====
+        function sendWhatsAppDeposit() {
+            if (!currentUser) { 
+                showToast('Faça login primeiro.', 'error'); 
+                return; 
+            }
+            const btn = document.getElementById('whatsappBtn');
+            btn.setAttribute('data-original', btn.innerHTML);
+            setLoading(btn, true);
+            setTimeout(() => {
+                const amount = parseFloat(document.getElementById('depAmount').value);
+                const name = document.getElementById('depName').value.trim() || currentUser.name;
+                const minDep = getUserMinDeposit(currentUser);
+                if (!amount || amount < minDep) {
+                    showToast(`Valor mínimo para depósito é ${minDep.toLocaleString('pt-AO')} Kz.`, 'error');
+                    setLoading(btn, false);
+                    return;
+                }
+                if (!Number.isInteger(amount) && amount % 100 !== 0) { 
+                    showToast('Valor múltiplo de 100 Kz.', 'warning'); 
+                    setLoading(btn, false); 
+                    return; 
+                }
+                currentUser.pendingDeposits = currentUser.pendingDeposits || [];
+                currentUser.pendingDeposits.push({ 
+                    id: Date.now(), amount, name, date: new Date().toISOString(), status: 'pending' 
+                });
+                currentUser.transactions = currentUser.transactions || [];
+                currentUser.transactions.push({ 
+                    type: 'pending_deposit', 
+                    amount, 
+                    description: `Depósito pendente ${amount.toLocaleString('pt-AO')} Kz - ${name}`, 
+                    date: new Date().toISOString() 
+                });
+                const users = getUsers();
+                users[currentUser.phone] = currentUser;
+                saveUsers(users);
+                updateUI();
+                showToast(`Depósito de ${amount.toLocaleString('pt-AO')} Kz solicitado. Aguarde aprovação.`, 'warning', '⏳ Depósito Pendente');
+                const methods = getDepositMethods();
+                let methodsText = '';
+                if (methods.length > 0) {
+                    methodsText = '\n\nMétodos disponíveis:\n' + methods.map(m => `- ${m.description}: ${m.value}`).join('\n');
+                }
+                const mensagem = `Olá! Sou ${name}, utilizador BDI (${currentUser.phone}). Solicito depósito de ${amount.toLocaleString('pt-AO')} Kz.${methodsText}\n\nSegue comprovativo em anexo.`;
+                window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(mensagem)}`, '_blank');
+                showToast('Mensagem pré-preenchida aberta no WhatsApp. Envie o comprovativo.', 'success', '💬 WhatsApp');
+                document.getElementById('depAmount').value = '';
+                document.getElementById('depName').value = currentUser.name;
+                setLoading(btn, false);
+            }, 500);
+        }
+
+        // ===== AUTH =====
+        function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            btn.setAttribute('data-original', btn.innerHTML);
+            setLoading(btn, true);
+            setTimeout(() => {
+                const name = document.getElementById('regName').value.trim();
+                const phone = document.getElementById('regPhone').value.trim();
+                const password = document.getElementById('regPassword').value;
+                if (!name || !phone || !password) { showToast('Preencha todos os campos.', 'error'); setLoading(btn, false); return; }
+                if (phone.length < 9) { showToast('Número inválido. Use 9xx xxx xxx.', 'error'); setLoading(btn, false); return; }
+                if (password.length < 6) { showToast('Senha mínima 6 caracteres.', 'error'); setLoading(btn, false); return; }
+                const users = getUsers();
+                if (users[phone]) { showToast('Número já registado. Faça login.', 'error'); setLoading(btn, false); return; }
+                users[phone] = {
+                    name, phone, password, 
+                    balance: 200,
+                    activeInvestments: [], transactions: [],
+                    createdAt: new Date().toISOString(),
+                    pendingDeposits: [], pendingWithdraws: [],
+                    chat: [],
+                    comunicadosDeletados: {},
+                    savedIban: '',
+                    savedBankName: '',
+                    customMinDeposit: null,
+                    customMinWithdraw: null
+                };
+                saveUsers(users);
+                showToast(`Conta BDI criada! Bem-vindo(a), ${name}! 🎉`, 'success', '🎉 Conta Criada');
+                document.getElementById('regName').value = '';
+                document.getElementById('regPhone').value = '';
+                document.getElementById('regPassword').value = '';
+                loginUser(phone, password);
+                setLoading(btn, false);
+            }, 500);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.setAttribute('data-original', btn.innerHTML);
+            setLoading(btn, true);
+            setTimeout(() => {
+                const phone = document.getElementById('loginPhone').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                if (!phone || !password) { showToast('Preencha todos os campos.', 'error'); setLoading(btn, false); return; }
+                const users = getUsers();
+                const user = users[phone];
+                if (!user) { showToast('Número não registado. Crie uma conta.', 'error'); setLoading(btn, false); return; }
+                if (user.password !== password) { showToast('Senha incorreta.', 'error'); setLoading(btn, false); return; }
+                loginUser(phone, password);
+                setLoading(btn, false);
+            }, 500);
+        }
+
+        function loginUser(phone, password) {
+            const users = getUsers();
+            const user = users[phone];
+            if (!user) return;
+            currentUser = user;
+            currentUser.password = password;
+            if (!currentUser.chat) currentUser.chat = [];
+            if (!currentUser.comunicadosDeletados) currentUser.comunicadosDeletados = {};
+            if (!currentUser.savedIban) currentUser.savedIban = '';
+            if (!currentUser.savedBankName) currentUser.savedBankName = '';
+            if (currentUser.customMinDeposit === undefined) currentUser.customMinDeposit = null;
+            if (currentUser.customMinWithdraw === undefined) currentUser.customMinWithdraw = null;
+            const isAdmin = currentUser.isAdmin === true || phone === ADMIN_PHONE;
+            currentUser.isAdmin = isAdmin;
+            document.getElementById('userNameDisplay').textContent = user.name;
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('pt-AO', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+            document.getElementById('depName').value = user.name;
+            const adminPanelBtn = document.querySelector('.admin-only');
+            const adminBadge = document.getElementById('adminBadge');
+            const adminView = document.getElementById('view-admin');
+            if (isAdmin) {
+                adminPanelBtn.classList.add('visible');
+                adminPanelBtn.classList.remove('hidden');
+                adminBadge.classList.remove('hidden');
+                adminView.classList.add('visible');
+                adminView.classList.remove('hidden');
+            } else {
+                adminPanelBtn.classList.remove('visible');
+                adminPanelBtn.classList.add('hidden');
+                adminBadge.classList.add('hidden');
+                adminView.classList.remove('visible');
+                adminView.classList.add('hidden');
+                if (document.getElementById('view-admin').classList.contains('visible') === false) {
+                    showView('home', document.querySelector('[data-view="home"]'));
+                }
+            }
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimers, 1000);
+            if (hourlyProfitInterval) clearInterval(hourlyProfitInterval);
+            hourlyProfitInterval = setInterval(checkHourlyProfits, 60 * 60 * 1000); // Verifica a cada hora
+            renderAllPlanos();
+            updateUI();
+            renderUserChat();
+            renderComunicados();
+            renderGlobalHistory();
+            renderSavedIban();
+            renderDepositMethods();
+            renderMinInfos();
+            if (isAdmin) {
+                renderAdminChatUsers();
+                renderAdminPanel();
+                loadGlobalMins();
+            }
+            showToast(`Bem-vindo ao BDI, ${user.name}! 👋`, 'success', '👋 Acesso BDI');
+            document.getElementById('loginPhone').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function logout() {
+            openModal('Confirmar Saída', '<p>Tem certeza que deseja sair do BDI?</p>', 'Sair', () => {
+                if (timerInterval) clearInterval(timerInterval);
+                if (hourlyProfitInterval) clearInterval(hourlyProfitInterval);
+                currentUser = null;
+                showToast('Até logo! 👋', 'warning', '👋 Logout');
+                setTimeout(() => {
+                    document.getElementById('appScreen').classList.add('hidden');
+                    document.getElementById('authScreen').classList.remove('hidden');
+                    window.scrollTo(0, 0);
+                }, 400);
+            });
+        }
+
+        // ===== HOURLY PROFIT SYSTEM =====
+        function checkHourlyProfits() {
+            if (!currentUser) return;
+            
+            const users = getUsers();
+            const user = users[currentUser.phone];
+            if (!user) return;
+            
+            let anyProfit = false;
+            const now = Date.now();
+            
+            user.activeInvestments = user.activeInvestments || [];
+            
+            user.activeInvestments.forEach(inv => {
+                // Verifica se é um investimento de 30 dias (tipo: longo) e não está concluído
+                if (inv.tipo === 'longo' && !inv.completed) {
+                    // Verifica se o tempo de investimento já terminou
+                    if (now >= inv.endTime) {
+                        // Se já passou do tempo, conclui e dá o restante do lucro
+                        if (!inv.completed) {
+                            inv.completed = true;
+                            const totalRetorno = inv.totalReturn || parseFloat(inv.retorno.replace(/[^0-9,]/g, '').replace(',', '.'));
+                            const jaGanho = inv.totalEarned || 0;
+                            const restante = totalRetorno - jaGanho;
+                            if (restante > 0) {
+                                user.balance += restante;
+                                user.transactions.push({
+                                    type: 'profit',
+                                    amount: restante,
+                                    description: `Lucro final do investimento ${inv.nome} (restante)`,
+                                    date: new Date().toISOString()
+                                });
+                                anyProfit = true;
+                            }
+                        }
+                        return;
+                    }
+                    
+                    // Calcula o lucro por hora
+                    const totalHoras = 30 * 24;
+                    const totalRetorno = inv.totalReturn || parseFloat(inv.retorno.replace(/[^0-9,]/g, '').replace(',', '.'));
+                    const lucroPorHora = totalRetorno / totalHoras;
+                    
+                    // Verifica se já passou pelo menos 1 hora desde o último crédito
+                    const horaEmMs = 60 * 60 * 1000;
+                    const horasDesdeUltimo = Math.floor((now - (inv.lastHourlyProfit || inv.startDate)) / horaEmMs);
+                    
+                    if (horasDesdeUltimo >= 1) {
+                        const horasParaCreditar = horasDesdeUltimo;
+                        const valorLucro = lucroPorHora * horasParaCreditar;
+                        
+                        // Verifica se o lucro não ultrapassa o total
+                        const jaGanho = inv.totalEarned || 0;
+                        const podeCreditar = Math.min(valorLucro, totalRetorno - jaGanho);
+                        
+                        if (podeCreditar > 0) {
+                            user.balance += podeCreditar;
+                            inv.totalEarned = (inv.totalEarned || 0) + podeCreditar;
+                            inv.lastHourlyProfit = now;
+                            
+                            user.transactions.push({
+                                type: 'profit',
+                                amount: podeCreditar,
+                                description: `Lucro por hora do investimento ${inv.nome} (${podeCreditar.toFixed(2)} Kz)`,
+                                date: new Date().toISOString()
+                            });
+                            anyProfit = true;
+                        }
+                    }
+                    
+                    // Verifica se o investimento já atingiu o valor total do retorno
+                    if ((inv.totalEarned || 0) >= totalRetorno) {
+                        inv.completed = true;
+                        showToast(`💰 Investimento ${inv.nome} concluído! Lucro total de ${totalRetorno.toLocaleString('pt-AO')} Kz`, 'success', '✅ Concluído');
+                    }
+                }
+            });
+            
+            if (anyProfit) {
+                users[currentUser.phone] = user;
+                saveUsers(users);
+                currentUser = users[currentUser.phone];
+                updateUI();
+                showToast('💰 Lucro por hora creditado automaticamente!', 'success', '⏰ Lucro Hora');
+            }
+        }
+
+        // ===== TIMERS =====
+        function checkCompletedInvestments() {
+            if (!currentUser || !currentUser.activeInvestments) return;
+            let hasCompleted = false;
+            const now = Date.now();
+            const users = getUsers();
+            const user = users[currentUser.phone];
+            if (!user) return;
+            
+            user.activeInvestments.forEach(inv => {
+                // Para planos curtos (pagamento único no final)
+                if (inv.tipo !== 'longo' && !inv.completed && now >= inv.endTime) {
+                    inv.completed = true; 
+                    hasCompleted = true;
+                    const returnValue = parseFloat(inv.retorno.replace(/[^0-9,]/g, '').replace(',', '.'));
+                    if (!isNaN(returnValue)) {
+                        user.balance += returnValue;
+                        user.transactions.push({
+                            type: 'profit', amount: returnValue,
+                            description: `Retorno de investimento ${inv.nome}`,
+                            date: new Date().toISOString()
+                        });
+                        showToast(`💰 Investimento ${inv.nome} concluído! +${returnValue.toLocaleString('pt-AO')} Kz`, 'success', '✅ Concluído');
+                    }
+                }
+                
+                // Para planos longos (já processados pelo checkHourlyProfits)
+                // Mas garante que se o tempo acabou e ainda não foi concluído, conclui
+                if (inv.tipo === 'longo' && !inv.completed && now >= inv.endTime) {
+                    inv.completed = true;
+                    hasCompleted = true;
+                    const totalRetorno = inv.totalReturn || parseFloat(inv.retorno.replace(/[^0-9,]/g, '').replace(',', '.'));
+                    const jaGanho = inv.totalEarned || 0;
+                    const restante = totalRetorno - jaGanho;
+                    if (restante > 0) {
+                        user.balance += restante;
+                        user.transactions.push({
+                            type: 'profit',
+                            amount: restante,
+                            description: `Lucro final do investimento ${inv.nome}`,
+                            date: new Date().toISOString()
+                        });
+                        showToast(`💰 Investimento ${inv.nome} concluído! +${restante.toLocaleString('pt-AO')} Kz`, 'success', '✅ Concluído');
+                    }
+                }
+            });
+            
+            if (hasCompleted) {
+                users[currentUser.phone] = user;
+                saveUsers(users);
+                currentUser = users[currentUser.phone];
+                updateUI();
+            }
+        }
+
+        function updateTimers() {
+            if (!currentUser) return;
+            checkCompletedInvestments();
+            document.querySelectorAll('.timer').forEach(el => {
+                const endTime = parseInt(el.getAttribute('data-endtime'));
+                if (!endTime) return;
+                const diff = endTime - Date.now();
+                if (diff <= 0) { el.innerHTML = '✅ CONCLUÍDO'; el.className = 'timer completed'; } 
+                else {
+                    const days = Math.floor(diff / (1000*60*60*24));
+                    const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+                    const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+                    const secs = Math.floor((diff % (1000*60)) / 1000);
+                    let display = days > 0 ? `${days}d ` : '';
+                    display += `${hours.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+                    el.innerHTML = display; el.className = 'timer';
+                }
+            });
+        }
+
+        // ===== IBAN =====
+        function renderSavedIban() {
+            const container = document.getElementById('savedIbanContainer');
+            if (!currentUser) { container.innerHTML = ''; return; }
+            const iban = currentUser.savedIban || '';
+            const bankName = currentUser.savedBankName || '';
+            let html = '';
+            if (iban && iban.trim().length > 0) {
+                html += `
+                    <div class="iban-saved">
+                        <span class="iban-label">💳 IBAN Salvo:</span>
+                        <span class="iban-value">${iban}</span>
+                        <button class="iban-edit-btn" onclick="editIban()">✏️ Editar</button>
+                    </div>
+                `;
+                document.getElementById('withIBAN').value = iban;
+                document.getElementById('ibanInputGroup').style.display = 'block';
+            } else {
+                html += `
+                    <div style="background:var(--warning-light); border:1px solid var(--warning); border-radius:var(--radius-sm); padding:0.8rem 1rem; margin-bottom:1rem;">
+                        <span style="font-size:0.85rem;">ℹ️ Nenhum IBAN salvo. <strong>Salve seu IBAN</strong> para facilitar futuros saques.</span>
+                    </div>
+                `;
+                document.getElementById('ibanInputGroup').style.display = 'block';
+            }
+            if (bankName && bankName.trim().length > 0) {
+                html += `
+                    <div class="bank-info-saved">
+                        <span class="bank-label">🏦 Banco Salvo:</span>
+                        <span class="bank-value">${bankName}</span>
+                        <button class="bank-edit-btn" onclick="editBankName()">✏️ Editar</button>
+                    </div>
+                `;
+                document.getElementById('withBankName').value = bankName;
+            } else {
+                html += `
+                    <div style="background:var(--warning-light); border:1px solid var(--warning); border-radius:var(--radius-sm); padding:0.8rem 1rem; margin-bottom:1rem;">
+                        <span style="font-size:0.85rem;">ℹ️ Nenhum banco salvo. <strong>Salve o nome do banco</strong> para facilitar futuros saques.</span>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function saveIban() {
+            if (!currentUser) { showToast('Faça login primeiro.', 'error'); return; }
+            const iban = document.getElementById('withIBAN').value.trim().toUpperCase();
+            const cleanIban = iban.replace(/\s/g, '');
+            const bankName = document.getElementById('withBankName').value.trim();
+            if (cleanIban.length < 15) { showToast('IBAN inválido. Digite um IBAN válido (mínimo 15 caracteres).', 'error'); return; }
+            if (!bankName || bankName.length < 3) { showToast('Digite o nome do banco (mínimo 3 caracteres).', 'error'); return; }
+            currentUser.savedIban = iban;
+            currentUser.savedBankName = bankName;
+            const users = getUsers();
+            users[currentUser.phone] = currentUser;
+            saveUsers(users);
+            renderSavedIban();
+            showToast('IBAN e Banco salvos com sucesso!', 'success', '💾 Informações Salvas');
+        }
+
+        function editIban() {
+            if (!currentUser) return;
+            document.getElementById('withIBAN').value = currentUser.savedIban || '';
+            document.getElementById('ibanInputGroup').style.display = 'block';
+            document.getElementById('withIBAN').focus();
+            showToast('Edite o IBAN abaixo e clique em "Salvar IBAN".', 'info', '✏️ Editar IBAN');
+        }
+
+        function editBankName() {
+            if (!currentUser) return;
+            document.getElementById('withBankName').value = currentUser.savedBankName || '';
+            document.getElementById('withBankName').focus();
+            showToast('Edite o nome do banco abaixo e clique em "Salvar IBAN".', 'info', '✏️ Editar Banco');
+        }
+
+        // ===== MÍNIMOS =====
+        function getGlobalMins() {
+            const users = getUsers();
+            const admin = users[ADMIN_PHONE];
+            return {
+                minDeposit: admin.globalMinDeposit ?? 100,
+                minWithdraw: admin.globalMinWithdraw ?? 1000
+            };
+        }
+
+        function getUserMinDeposit(user) {
+            if (user.customMinDeposit !== null && user.customMinDeposit !== undefined) return user.customMinDeposit;
+            return getGlobalMins().minDeposit;
+        }
+
+        function getUserMinWithdraw(user) {
+            if (user.customMinWithdraw !== null && user.customMinWithdraw !== undefined) return user.customMinWithdraw;
+            return getGlobalMins().minWithdraw;
+        }
+
+        function renderMinInfos() {
+            if (!currentUser) return;
+            const minDep = getUserMinDeposit(currentUser);
+            const minWith = getUserMinWithdraw(currentUser);
+            const depositInfo = document.getElementById('depositMinInfo');
+            const withdrawInfo = document.getElementById('withdrawMinInfo');
+            if (depositInfo) {
+                depositInfo.innerHTML = `💰 <strong>Mínimo para depósito:</strong> ${minDep.toLocaleString('pt-AO')} Kz`;
+            }
+            if (withdrawInfo) {
+                withdrawInfo.innerHTML = `🏦 <strong>Mínimo para saque:</strong> ${minWith.toLocaleString('pt-AO')} Kz (taxa 0,5%)`;
+            }
+        }
+
+        function loadGlobalMins() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            const mins = getGlobalMins();
+            document.getElementById('globalMinDeposit').value = mins.minDeposit;
+            document.getElementById('globalMinWithdraw').value = mins.minWithdraw;
+        }
+
+        function saveGlobalMins() {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem alterar configurações globais.', 'error');
+                return;
+            }
+            const minDep = parseInt(document.getElementById('globalMinDeposit').value);
+            const minWith = parseInt(document.getElementById('globalMinWithdraw').value);
+            if (isNaN(minDep) || minDep < 0) { showToast('Digite um valor válido para mínimo de depósito.', 'warning'); return; }
+            if (isNaN(minWith) || minWith < 0) { showToast('Digite um valor válido para mínimo de saque.', 'warning'); return; }
+            const users = getUsers();
+            const admin = users[ADMIN_PHONE];
+            admin.globalMinDeposit = minDep;
+            admin.globalMinWithdraw = minWith;
+            users[ADMIN_PHONE] = admin;
+            saveUsers(users);
+            if (currentUser.isAdmin) currentUser = users[ADMIN_PHONE];
+            showToast('Configurações globais atualizadas!', 'success', '✅ Globais Salvas');
+            renderMinInfos();
+            renderAdminPanel();
+        }
+
+        function saveUserMin(phone) {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem definir mínimos por utilizador.', 'error');
+                return;
+            }
+            const users = getUsers();
+            const user = users[phone];
+            if (!user) { showToast('Utilizador não encontrado.', 'error'); return; }
+            const minDep = parseInt(document.getElementById(`userMinDep_${phone}`).value);
+            const minWith = parseInt(document.getElementById(`userMinWith_${phone}`).value);
+            if (!isNaN(minDep) && minDep >= 0) user.customMinDeposit = minDep;
+            else user.customMinDeposit = null;
+            if (!isNaN(minWith) && minWith >= 0) user.customMinWithdraw = minWith;
+            else user.customMinWithdraw = null;
+            users[phone] = user;
+            saveUsers(users);
+            showToast(`Mínimos de ${user.name} atualizados!`, 'success', '✅ Mínimos Salvos');
+            renderAdminPanel();
+            renderMinInfos();
+        }
+
+        // ===== COMUNICADOS =====
+        function renderComunicados() {
+            const container = document.getElementById('comunicadoGlobal');
+            if (!currentUser) return;
+            const users = getUsers();
+            const admin = users[ADMIN_PHONE];
+            const comunicados = admin && admin.comunicados ? admin.comunicados : [];
+            const comunicadosFiltrados = comunicados.filter(c => {
+                if (currentUser.comunicadosDeletados && currentUser.comunicadosDeletados[c.id]) return false;
+                return true;
+            });
+            if (comunicadosFiltrados.length === 0) { container.innerHTML = ''; return; }
+            const recentes = comunicadosFiltrados.slice(-3).reverse();
+            container.innerHTML = recentes.map(c => `
+                <div class="comunicado-box" id="comunicado-${c.id}">
+                    <span class="com-icon">📢</span>
+                    <div class="com-text">
+                        <strong>${c.title || 'Comunicado BDI'}</strong>
+                        <p>${c.text}</p>
+                        <span class="com-date">📅 ${new Date(c.date).toLocaleString('pt-AO')}</span>
+                    </div>
+                    <button class="com-delete" onclick="deleteComunicadoOnlyForMe(${c.id})" title="Apagar apenas para mim">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteComunicadoOnlyForMe(comunicadoId) {
+            if (!currentUser) { showToast('Faça login primeiro.', 'error'); return; }
+            openModal('Apagar Comunicado', 
+                '<p>Esta ação irá apagar este comunicado <strong>apenas para si</strong>. Os outros utilizadores continuarão a vê-lo.</p>',
+                'Apagar para Mim', () => {
+                    const users = getUsers();
+                    const user = users[currentUser.phone];
+                    if (!user) return;
+                    if (!user.comunicadosDeletados) user.comunicadosDeletados = {};
+                    user.comunicadosDeletados[comunicadoId] = true;
+                    users[currentUser.phone] = user;
+                    saveUsers(users);
+                    currentUser = users[currentUser.phone];
+                    renderComunicados();
+                    showToast('Comunicado apagado apenas para si!', 'success', '🗑️ Apagado');
+                }
+            );
+        }
+
+        function sendComunicado() {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem enviar comunicados.', 'error');
+                return;
+            }
+            const title = document.getElementById('comunicadoTitle').value.trim();
+            const text = document.getElementById('comunicadoText').value.trim();
+            if (!text) { showToast('Digite uma mensagem para o comunicado.', 'warning'); return; }
+            const users = getUsers();
+            const admin = users[ADMIN_PHONE];
+            if (!admin.comunicados) admin.comunicados = [];
+            const msgId = 'com_' + Date.now() + '_admin';
+            const novoComunicado = {
+                id: Date.now(),
+                title: title || 'Comunicado BDI',
+                text: text,
+                date: new Date().toISOString(),
+                from: ADMIN_PHONE,
+                msgId: msgId,
+                isComunicado: true
+            };
+            admin.comunicados.push(novoComunicado);
+            const userList = Object.values(users).filter(u => !u.isAdmin);
+            userList.forEach(u => {
+                u.chat = u.chat || [];
+                u.chat.push({
+                    from: ADMIN_PHONE,
+                    to: u.phone,
+                    text: `📢 ${novoComunicado.title}: ${novoComunicado.text}`,
+                    time: new Date().toISOString(),
+                    type: 'admin',
+                    isComunicado: true,
+                    msgId: msgId + '_' + u.phone,
+                    comunicadoId: novoComunicado.id
+                });
+            });
+            admin.chat = admin.chat || [];
+            admin.chat.push({
+                from: ADMIN_PHONE,
+                to: 'all',
+                text: `📢 ${novoComunicado.title}: ${novoComunicado.text}`,
+                time: new Date().toISOString(),
+                type: 'admin',
+                isComunicado: true,
+                msgId: msgId + '_admin',
+                comunicadoId: novoComunicado.id
+            });
+            users[ADMIN_PHONE] = admin;
+            saveUsers(users);
+            document.getElementById('comunicadoTitle').value = '';
+            document.getElementById('comunicadoText').value = '';
+            renderComunicados();
+            renderComunicadosHistory();
+            if (currentUser) updateUI();
+            showToast(`Comunicado enviado para todos os ${userList.length} utilizadores!`, 'success', '📢 Comunicado Enviado');
+        }
+
+        function renderComunicadosHistory() {
+            const container = document.getElementById('comunicadosHistory');
+            if (!currentUser || !currentUser.isAdmin) {
+                container.innerHTML = '';
+                return;
+            }
+            const users = getUsers();
+            const admin = users[ADMIN_PHONE];
+            const comunicados = admin && admin.comunicados ? admin.comunicados : [];
+            if (comunicados.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="padding:0.5rem;"><p style="font-size:0.8rem;">Nenhum comunicado enviado.</p></div>`;
+                return;
+            }
+            const sorted = [...comunicados].reverse();
+            container.innerHTML = sorted.map(c => {
+                let deletadosCount = 0;
+                const usersList = Object.values(users).filter(u => !u.isAdmin);
+                usersList.forEach(u => {
+                    if (u.comunicadosDeletados && u.comunicadosDeletados[c.id]) deletadosCount++;
+                });
+                const deletadosInfo = deletadosCount > 0 ? ` (${deletadosCount} utilizadores apagaram)` : '';
+                return `
+                    <div style="padding:0.5rem 0; border-bottom:1px solid var(--border); font-size:0.85rem; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong>${c.title || 'Comunicado'}</strong>
+                            <p style="margin:0.2rem 0; color:var(--text-light);">${c.text}</p>
+                            <span style="font-size:0.7rem; color:var(--text-light);">${new Date(c.date).toLocaleString('pt-AO')}${deletadosInfo}</span>
+                        </div>
+                        <button class="btn btn-danger btn-xs" onclick="deleteComunicadoGlobal(${c.id})">🗑️</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteComunicadoGlobal(comunicadoId) {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast('Apenas administradores podem apagar comunicados globalmente.', 'error');
+                return;
+            }
+            openModal('Apagar Comunicado Globalmente', 
+                '<p>Tem certeza que deseja apagar este comunicado <strong>para todos os utilizadores</strong>?</p>',
+                'Apagar para Todos', () => {
+                    const users = getUsers();
+                    const admin = users[ADMIN_PHONE];
+                    admin.comunicados = admin.comunicados.filter(c => c.id !== comunicadoId);
+                    Object.values(users).forEach(u => {
+                        if (u.chat) {
+                            u.chat = u.chat.filter(msg => !(msg.isComunicado && msg.comunicadoId === comunicadoId));
+                        }
+                        if (u.comunicadosDeletados) delete u.comunicadosDeletados[comunicadoId];
+                    });
+                    if (admin.chat) {
+                        admin.chat = admin.chat.filter(msg => !(msg.isComunicado && msg.comunicadoId === comunicadoId));
+                    }
+                    users[ADMIN_PHONE] = admin;
+                    saveUsers(users);
+                    renderComunicados();
+                    renderComunicadosHistory();
+                    if (currentUser) updateUI();
+                    showToast('Comunicado apagado para todos os utilizadores.', 'success', '🗑️ Comunicado Apagado Globalmente');
+                }
+            );
+        }
+
+        // ===== GLOBAL HISTORY =====
+        function renderGlobalHistory() {
+            const container = document.getElementById('globalHistoryList');
+            const history = getGlobalHistory();
+            if (history.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Nenhuma transação aprovada registrada.</p></div>`;
+                return;
+            }
+            const sorted = [...history].reverse().slice(0, 100);
+            container.innerHTML = sorted.map(entry => {
+                const isDeposit = entry.type === 'deposit';
+                const isWithdraw = entry.type === 'withdraw';
+                const isInvestment = entry.type === 'investment';
+                const isProfit = entry.type === 'profit';
+                let typeLabel = '📈 Investimento';
+                let typeClass = '';
+                let amountDisplay = entry.amount.toLocaleString('pt-AO') + ' Kz';
+                let bankDisplay = '';
+                if (isDeposit) {
+                    typeLabel = '💳 Depósito (APROVADO)';
+                } else if (isWithdraw) {
+                    typeLabel = '🏦 Saque (APROVADO)';
+                    typeClass = 'gh-withdraw';
+                    bankDisplay = entry.bankName ? ` · 🏦 ${entry.bankName}` : '';
+                } else if (isInvestment) {
+                    typeLabel = '📈 Investimento';
+                } else if (isProfit) {
+                    typeLabel = '💰 Lucro';
+                    amountDisplay = '+' + amountDisplay;
+                }
+                const isWithdrawClass = isWithdraw ? 'gh-withdraw' : '';
+                let amountColor;
+                if (isWithdraw) amountColor = 'var(--text)';
+                else if (isDeposit || isProfit) amountColor = 'var(--success)';
+                else amountColor = 'var(--primary)';
+                return `
+                    <div class="global-history-item ${isWithdrawClass}">
+                        <div>
+                            <div class="gh-user">${entry.userName}</div>
+                            ${entry.description ? `<div style="font-size:0.8rem; color:var(--text-light);">${entry.description}</div>` : ''}
+                            ${bankDisplay ? `<div style="font-size:0.75rem; color:var(--text-light);">${bankDisplay}</div>` : ''}
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="gh-amount" style="color:${amountColor};">${amountDisplay}</div>
+                            <div>
+                                <span class="gh-type">${typeLabel}</span>
+                                <span class="gh-date">${new Date(entry.timestamp).toLocaleString('pt-AO')}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ===== UI UPDATE =====
+        function updateUI() {
+            if (!currentUser) return;
+            document.getElementById('balanceDisplay').textContent = currentUser.balance.toLocaleString('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(',', '.') + ' Kz';
+            renderActiveInvestments();
+            updateInvestCount();
+            renderTransactions();
+            renderGlobalHistory();
+            renderSavedIban();
+            renderDepositMethods();
+            renderMinInfos();
+            if (currentUser.isAdmin) renderAdminPanel();
+        }
+
+        function updateInvestCount() {
+            if (!currentUser) return;
+            const active = currentUser.activeInvestments.filter(inv => !inv.completed).length;
+            const total = currentUser.activeInvestments.length;
+            document.getElementById('investCount').textContent = `${active} ativo${active!==1?'s':''} (${total} total)`;
+        }
+
+        function renderActiveInvestments() {
+            if (!currentUser) return;
+            const container = document.getElementById('active-investments-list');
+            const homeList = document.getElementById('homeActiveList');
+            const active = currentUser.activeInvestments.filter(inv => !inv.completed);
+            const completed = currentUser.activeInvestments.filter(inv => inv.completed);
+            
+            if (currentUser.activeInvestments.length === 0) {
+                const empty = `<div class="empty-state"><div class="icon">📭</div><h4>Nenhum plano ativo</h4><p>Invista num plano abaixo</p></div>`;
+                container.innerHTML = empty;
+                homeList.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Nenhum investimento ativo.</p></div>`;
+                return;
+            }
+            
+            let html = '';
+            if (active.length > 0) {
+                html += active.map(inv => {
+                    let infoExtra = '';
+                    if (inv.tipo === 'longo') {
+                        const totalRetorno = inv.totalReturn || parseFloat(inv.retorno.replace(/[^0-9,]/g, '').replace(',', '.'));
+                        const totalHoras = 30 * 24;
+                        const lucroHora = totalRetorno / totalHoras;
+                        const jaGanho = inv.totalEarned || 0;
+                        const progresso = Math.min((jaGanho / totalRetorno) * 100, 100);
+                        infoExtra = `
+                            <div class="hourly-profit">
+                                ⏰ Lucro por hora: ${lucroHora.toFixed(2)} Kz | 
+                                💰 Já ganho: ${jaGanho.toFixed(2)} Kz (${progresso.toFixed(1)}%)
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="investment-item"><div class="info"><div class="name">${inv.nome}</div><div class="return">Retorno: ${inv.retorno}</div>
+                        ${infoExtra}
+                        <div style="font-size:0.75rem;color:var(--text-light);">Início: ${new Date(inv.startDate).toLocaleDateString('pt-AO')}</div></div>
+                        <div class="timer" data-endtime="${inv.endTime}" data-invid="${inv.id}">--:--:--</div></div>
+                    `;
+                }).join('');
+            }
+            
+            if (completed.length > 0) {
+                html += `<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);"><p style="font-size:0.8rem;color:var(--text-light);margin-bottom:0.5rem;">📊 Concluídos</p>`;
+                html += completed.map(inv => {
+                    let infoExtra = '';
+                    if (inv.tipo === 'longo') {
+                        const jaGanho = inv.totalEarned || 0;
+                        infoExtra = `<div style="font-size:0.7rem;color:var(--text-light);">Lucro total: ${jaGanho.toFixed(2)} Kz</div>`;
+                    }
+                    return `
+                        <div class="investment-item" style="border-left-color:var(--success);opacity:0.8;">
+                            <div class="info"><div class="name">${inv.nome}</div><div class="return" style="color:var(--success);">✅ Concluído - ${inv.retorno}</div>
+                            ${infoExtra}</div>
+                            <span class="badge badge-success">Finalizado</span>
+                        </div>
+                    `;
+                }).join('');
+                html += `</div>`;
+            }
+            
+            container.innerHTML = html || `<div class="empty-state"><div class="icon">📭</div><p>Nenhum investimento ativo.</p></div>`;
+            
+            // Home list
+            if (active.length > 0) {
+                homeList.innerHTML = active.map(inv => {
+                    let infoExtra = '';
+                    if (inv.tipo === 'longo') {
+                        const totalRetorno = inv.totalReturn || parseFloat(inv.retorno.replace(/[^0-9,]/g, '').replace(',', '.'));
+                        const totalHoras = 30 * 24;
+                        const lucroHora = totalRetorno / totalHoras;
+                        const jaGanho = inv.totalEarned || 0;
+                        infoExtra = `<div class="hourly-profit">⏰ ${lucroHora.toFixed(2)} Kz/hora | 💰 ${jaGanho.toFixed(2)} Kz</div>`;
+                    }
+                    return `
+                        <div class="investment-item"><div class="info"><div class="name">${inv.nome}</div><div class="return">Retorno: ${inv.retorno}</div>
+                        ${infoExtra}</div>
+                        <div class="timer" data-endtime="${inv.endTime}" data-invid="${inv.id}">--:--:--</div></div>
+                    `;
+                }).join('');
+            } else {
+                homeList.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Nenhum investimento ativo.</p></div>`;
+            }
+        }
+
+        function renderTransactions() {
+            if (!currentUser) return;
+            const container = document.getElementById('transactionsList');
+            const txCount = document.getElementById('txCount');
+            const transactions = currentUser.transactions || [];
+            txCount.textContent = transactions.length;
+            if (transactions.length === 0) { container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Nenhuma transação registrada.</p></div>`; return; }
+            const sorted = [...transactions].reverse().slice(0, 50);
+            container.innerHTML = sorted.map(tx => {
+                let amountColor = 'var(--danger)';
+                let prefix = '-';
+                if (tx.type === 'deposit' || tx.type === 'profit') {
+                    amountColor = 'var(--success)';
+                    prefix = '+';
+                } else if (tx.type === 'investment') {
+                    amountColor = 'var(--primary)';
+                    prefix = '-';
+                }
+                return `
+                    <div class="transaction-item"><div><span class="tx-type ${tx.type}">${getTransactionLabel(tx.type)}</span>
+                    <span style="color:var(--text-light);font-size:0.8rem;margin-left:0.5rem;">${new Date(tx.date).toLocaleDateString('pt-AO')} ${new Date(tx.date).toLocaleTimeString('pt-AO', {hour:'2-digit',minute:'2-digit'})}</span>
+                    <div style="font-size:0.8rem;color:var(--text-light);">${tx.description}</div></div>
+                    <div class="tx-amount" style="color:${amountColor}">${prefix} ${tx.amount.toLocaleString('pt-AO')} Kz</div></div>
+                `;
+            }).join('');
+        }
+
+        function getTransactionLabel(type) {
+            const labels = { 'deposit': '💳 Depósito', 'withdraw': '🏦 Saque', 'investment': '📈 Investimento', 'profit': '💰 Lucro',
+                'pending_deposit': '⏳ Depósito Pendente', 'pending_withdraw': '⏳ Saque Pendente' };
+            return labels[type] || type;
+        }
+
+        // ===== WITHDRAW =====
+        function handleWithdraw() {
+            if (!currentUser) { showToast('Faça login primeiro.', 'error'); return; }
+            const btn = document.getElementById('withdrawBtn');
+            btn.setAttribute('data-original', btn.innerHTML);
+            setLoading(btn, true);
+            setTimeout(() => {
+                const amount = parseFloat(document.getElementById('withAmount').value);
+                let iban = document.getElementById('withIBAN').value.trim().toUpperCase().replace(/\s/g, '');
+                let bankName = document.getElementById('withBankName').value.trim();
+                const description = document.getElementById('withDescription').value.trim() || '';
+                if (!iban || iban.length < 15) {
+                    if (currentUser.savedIban) {
+                        iban = currentUser.savedIban.replace(/\s/g, '');
+                        document.getElementById('withIBAN').value = currentUser.savedIban;
+                    } else {
+                        showToast('Digite um IBAN válido ou salve um IBAN para usar.', 'error');
+                        setLoading(btn, false);
+                        return;
+                    }
+                }
+                if (!bankName || bankName.length < 3) {
+                    if (currentUser.savedBankName) {
+                        bankName = currentUser.savedBankName;
+                        document.getElementById('withBankName').value = currentUser.savedBankName;
+                    } else {
+                        showToast('Digite o nome do banco para o saque.', 'error');
+                        setLoading(btn, false);
+                        return;
+                    }
+                }
+                const minWith = getUserMinWithdraw(currentUser);
+                if (!amount || amount < minWith) {
+                    showToast(`Valor mínimo para saque é ${minWith.toLocaleString('pt-AO')} Kz.`, 'error');
+                    setLoading(btn, false);
+                    return;
+                }
+                if (!Number.isInteger(amount) && amount % 100 !== 0) { 
+                    showToast('Valor múltiplo de 100 Kz.', 'warning'); 
+                    setLoading(btn, false); 
+                    return; 
+                }
+                const fee = amount * 0.005;
+                if (amount + fee > currentUser.balance) { 
+                    showToast(`Saldo insuficiente + taxa. Necessita ${(amount+fee).toLocaleString('pt-AO')} Kz.`, 'error', '❌ Saldo Insuficiente'); 
+                    setLoading(btn, false); 
+                    return; 
+                }
+                if (iban.length < 15) { 
+                    showToast('IBAN inválido (mínimo 15 caracteres).', 'error'); 
+                    setLoading(btn, false); 
+                    return; 
+                }
+                const shouldSave = (!currentUser.savedIban || currentUser.savedIban.replace(/\s/g, '') !== iban) || 
+                                  (!currentUser.savedBankName || currentUser.savedBankName !== bankName);
+                if (shouldSave) {
+                    const formattedIban = iban.replace(/(.{4})/g, '$1 ').trim();
+                    openModal('💾 Salvar Informações?', 
+                        `<p>Deseja salvar este IBAN e banco para futuros saques?</p>
+                        <div style="background:var(--bg); padding:0.8rem; border-radius:var(--radius-sm); margin:0.5rem 0;">
+                            <div style="font-family:monospace; font-weight:700; font-size:1.1rem;">${formattedIban}</div>
+                            <div style="font-weight:600; margin-top:0.3rem;">🏦 ${bankName}</div>
+                        </div>
+                        <p style="font-size:0.85rem; color:var(--text-light);">Isso facilitará seus próximos saques.</p>`,
+                        'Salvar Informações', () => {
+                            currentUser.savedIban = formattedIban;
+                            currentUser.savedBankName = bankName;
+                            const users = getUsers();
+                            users[currentUser.phone] = currentUser;
+                            saveUsers(users);
+                            renderSavedIban();
+                            showToast('IBAN e Banco salvos com sucesso!', 'success', '💾 Informações Salvas');
+                            processWithdraw(amount, iban, bankName, fee, btn, description);
+                        }
+                    );
+                    const modalBody = document.getElementById('modalBody');
+                    if (modalBody) {
+                        const cancelBtn = document.createElement('button');
+                        cancelBtn.className = 'btn btn-outline btn-sm';
+                        cancelBtn.textContent = 'Apenas Sacar (não salvar)';
+                        cancelBtn.style.marginRight = '0.5rem';
+                        cancelBtn.onclick = function(e) {
+                            e.stopPropagation();
+                            closeModal();
+                            processWithdraw(amount, iban, bankName, fee, btn, description);
+                        };
+                        const footer = document.querySelector('.modal-footer');
+                        if (footer) footer.prepend(cancelBtn);
+                    }
+                    window._pendingWithdraw = { amount, iban, bankName, fee, btn, description };
+                    const originalClose = closeModal;
+                    closeModal = function(e) {
+                        if (window._pendingWithdraw) {
+                            const { amount, iban, bankName, fee, btn, description } = window._pendingWithdraw;
+                            window._pendingWithdraw = null;
+                            processWithdraw(amount, iban, bankName, fee, btn, description);
+                        }
+                        originalClose.call(this, e);
+                    };
+                    setLoading(btn, false);
+                    return;
+                }
+                processWithdraw(amount, iban, bankName, fee, btn, description);
+            }, 500);
+        }
+
+        function processWithdraw(amount, iban, bankName, fee, btn, description) {
+            if (btn._processed) return;
+            btn._processed = true;
+            try {
+                currentUser.pendingWithdraws = currentUser.pendingWithdraws || [];
+                const descriptionFinal = description || `Saque de ${amount.toLocaleString('pt-AO')} Kz - Banco: ${bankName}`;
+                currentUser.pendingWithdraws.push({ 
+                    id: Date.now(), amount, fee, iban, bankName, date: new Date().toISOString(), status: 'pending',
+                    description: descriptionFinal
+                });
+                currentUser.transactions.push({ 
+                    type: 'pending_withdraw', 
+                    amount, 
+                    description: `Saque pendente ${amount.toLocaleString('pt-AO')} Kz - Taxa: ${fee.toLocaleString('pt-AO')} Kz - Banco: ${bankName}` + (description ? ` - ${description}` : ''), 
+                    date: new Date().toISOString() 
+                });
+                const users = getUsers();
+                users[currentUser.phone] = currentUser;
+                saveUsers(users);
+                updateUI();
+                showToast(`Saque de ${amount.toLocaleString('pt-AO')} Kz solicitado. Aguarde aprovação.`, 'warning', '⏳ Saque Pendente');
+                document.getElementById('withAmount').value = '';
+                document.getElementById('withDescription').value = '';
+                setLoading(btn, false);
+                btn._processed = false;
+            } catch (e) {
+                console.error(e);
+                showToast('Erro ao processar saque. Tente novamente.', 'error');
+                setLoading(btn, false);
+                btn._processed = false;
+            }
+        }
+
+        // ===== ADMIN PANEL =====
+        function renderAdminPanel() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            const users = getUsers();
+            const userList = Object.values(users).filter(u => !u.isAdmin);
+            const mins = getGlobalMins();
+            document.getElementById('adminTotalUsers').textContent = userList.length;
+            let totalBalance = 0;
+            userList.forEach(u => totalBalance += u.balance || 0);
+            document.getElementById('adminTotalBalance').textContent = totalBalance.toLocaleString('pt-AO') + ' Kz';
+            let allPendingDeposits = [], allPendingWithdraws = [];
+            userList.forEach(u => {
+                if (u.pendingDeposits) u.pendingDeposits.forEach(d => { if (d.status === 'pending') allPendingDeposits.push({ ...d, userPhone: u.phone, userName: u.name }); });
+                if (u.pendingWithdraws) u.pendingWithdraws.forEach(w => { if (w.status === 'pending') allPendingWithdraws.push({ ...w, userPhone: u.phone, userName: u.name }); });
+            });
+            document.getElementById('adminPendingDeposits').textContent = allPendingDeposits.length;
+            document.getElementById('adminPendingWithdraws').textContent = allPendingWithdraws.length;
+            const depositList = document.getElementById('pendingDepositsList');
+            document.getElementById('pendingDepositsCount').textContent = allPendingDeposits.length;
+            depositList.innerHTML = allPendingDeposits.length === 0 ? `<div class="empty-state"><div class="icon">📭</div><p>Nenhum depósito pendente.</p></div>` :
+                allPendingDeposits.map(d => `
+                    <div class="user-card"><div><div class="user-name">${d.userName}</div><div class="user-phone">📱 ${d.userPhone}</div>
+                    <div style="font-size:0.8rem;color:var(--text-light);">${new Date(d.date).toLocaleString('pt-AO')}</div></div>
+                    <div style="text-align:right;"><div class="user-balance">+${d.amount.toLocaleString('pt-AO')} Kz</div>
+                    <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+                        <button class="btn btn-success btn-sm" onclick="approveDeposit('${d.userPhone}', ${d.id})">✅ Aprovar</button>
+                        <button class="btn btn-danger btn-sm" onclick="rejectDeposit('${d.userPhone}', ${d.id})">❌ Rejeitar</button>
+                    </div></div></div>
+                `).join('');
+            const withdrawList = document.getElementById('pendingWithdrawsList');
+            document.getElementById('pendingWithdrawsCount').textContent = allPendingWithdraws.length;
+            withdrawList.innerHTML = allPendingWithdraws.length === 0 ? `<div class="empty-state"><div class="icon">📭</div><p>Nenhum saque pendente.</p></div>` :
+                allPendingWithdraws.map(w => `
+                    <div class="user-card"><div><div class="user-name">${w.userName}</div><div class="user-phone">📱 ${w.userPhone}</div>
+                    <div style="font-size:0.8rem;color:var(--text-light);">IBAN: ${w.iban}</div>
+                    <div style="font-size:0.8rem;color:var(--text-light);">Banco: ${w.bankName || 'Não informado'}</div>
+                    <div style="font-size:0.8rem;color:var(--text-light);">Descrição: ${w.description || 'Sem descrição'}</div>
+                    <div style="font-size:0.8rem;color:var(--text-light);">${new Date(w.date).toLocaleString('pt-AO')}</div></div>
+                    <div style="text-align:right;"><div class="user-balance" style="color:var(--danger);">-${w.amount.toLocaleString('pt-AO')} Kz</div>
+                    <div style="font-size:0.7rem;color:var(--text-light);">Taxa: ${w.fee.toLocaleString('pt-AO')} Kz</div>
+                    <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+                        <button class="btn btn-success btn-sm" onclick="approveWithdraw('${w.userPhone}', ${w.id})">✅ Aprovar</button>
+                        <button class="btn btn-danger btn-sm" onclick="rejectWithdraw('${w.userPhone}', ${w.id})">❌ Rejeitar</button>
+                    </div></div></div>
+                `).join('');
+            const usersList = document.getElementById('usersList');
+            document.getElementById('usersListCount').textContent = userList.length;
+            usersList.innerHTML = userList.length === 0 ? `<div class="empty-state"><div class="icon">📭</div><p>Nenhum utilizador.</p></div>` :
+                userList.map(u => {
+                    const userMinDep = u.customMinDeposit !== null && u.customMinDeposit !== undefined ? u.customMinDeposit : mins.minDeposit;
+                    const userMinWith = u.customMinWithdraw !== null && u.customMinWithdraw !== undefined ? u.customMinWithdraw : mins.minWithdraw;
+                    return `
+                        <div class="user-card">
+                            <div>
+                                <div class="user-name">${u.name}</div>
+                                <div class="user-phone">📱 ${u.phone}</div>
+                                <div style="font-size:0.8rem;color:var(--text-light);">Investimentos: ${(u.activeInvestments||[]).length} · Registado: ${new Date(u.createdAt).toLocaleDateString('pt-AO')}</div>
+                                ${u.savedIban ? `<div style="font-size:0.75rem;color:var(--success);">💳 IBAN: ${u.savedIban}</div>` : ''}
+                                ${u.savedBankName ? `<div style="font-size:0.75rem;color:var(--success);">🏦 Banco: ${u.savedBankName}</div>` : ''}
+                                <div class="user-min-edit">
+                                    <span class="user-min-label">Mín. Depósito:</span>
+                                    <input type="number" id="userMinDep_${u.phone}" value="${u.customMinDeposit !== null && u.customMinDeposit !== undefined ? u.customMinDeposit : ''}" placeholder="Global: ${mins.minDeposit}" min="0" step="100" style="width:80px;">
+                                    <span class="user-min-label">Mín. Saque:</span>
+                                    <input type="number" id="userMinWith_${u.phone}" value="${u.customMinWithdraw !== null && u.customMinWithdraw !== undefined ? u.customMinWithdraw : ''}" placeholder="Global: ${mins.minWithdraw}" min="0" step="100" style="width:80px;">
+                                    <button class="btn btn-primary btn-xs" onclick="saveUserMin('${u.phone}')">💾</button>
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div class="user-balance">${(u.balance||0).toLocaleString('pt-AO')} Kz</div>
+                                <div style="font-size:0.7rem;color:var(--text-light);">${(u.activeInvestments||[]).filter(inv=>!inv.completed).length} ativos</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            renderAdminChatUsers();
+            renderComunicadosHistory();
+            renderGlobalHistory();
+            renderDepositMethods();
+            loadGlobalMins();
+            renderAllPlanos();
+        }
+
+        // ===== ADMIN APPROVALS =====
+        function approveDeposit(userPhone, depositId) {
+            const users = getUsers(); const user = users[userPhone]; if (!user) return;
+            const idx = user.pendingDeposits.findIndex(d => d.id === depositId && d.status === 'pending');
+            if (idx === -1) { showToast('Depósito não encontrado.', 'error'); return; }
+            const deposit = user.pendingDeposits[idx];
+            user.balance = (user.balance || 0) + deposit.amount;
+            deposit.status = 'approved';
+            user.transactions = user.transactions || [];
+            user.transactions.push({ type: 'deposit', amount: deposit.amount, description: `Depósito aprovado ${deposit.amount.toLocaleString('pt-AO')} Kz`, date: new Date().toISOString() });
+            addToGlobalHistory({
+                type: 'deposit',
+                amount: deposit.amount,
+                userName: user.name,
+                userPhone: user.phone,
+                description: `Depósito aprovado de ${deposit.amount.toLocaleString('pt-AO')} Kz`
+            });
+            saveUsers(users);
+            showToast(`Depósito de ${deposit.amount.toLocaleString('pt-AO')} Kz aprovado para ${user.name}`, 'success', '✅ Depósito Aprovado');
+            renderAdminPanel();
+            if (currentUser.phone === userPhone) updateUI();
+            renderGlobalHistory();
+        }
+
+        function rejectDeposit(userPhone, depositId) {
+            const users = getUsers(); const user = users[userPhone]; if (!user) return;
+            const idx = user.pendingDeposits.findIndex(d => d.id === depositId && d.status === 'pending');
+            if (idx === -1) { showToast('Depósito não encontrado.', 'error'); return; }
+            user.pendingDeposits[idx].status = 'rejected';
+            user.transactions.push({ type: 'deposit_rejected', amount: user.pendingDeposits[idx].amount, description: `Depósito rejeitado`, date: new Date().toISOString() });
+            saveUsers(users);
+            showToast(`Depósito rejeitado.`, 'warning', '❌ Depósito Rejeitado');
+            renderAdminPanel();
+        }
+
+        function approveWithdraw(userPhone, withdrawId) {
+            const users = getUsers(); const user = users[userPhone]; if (!user) return;
+            const idx = user.pendingWithdraws.findIndex(w => w.id === withdrawId && w.status === 'pending');
+            if (idx === -1) { showToast('Saque não encontrado.', 'error'); return; }
+            const w = user.pendingWithdraws[idx];
+            const total = w.amount + w.fee;
+            if ((user.balance || 0) < total) { showToast('Saldo insuficiente para aprovar saque.', 'error'); return; }
+            user.balance -= total;
+            w.status = 'approved';
+            const descricaoFinal = w.description || `Saque aprovado ${w.amount.toLocaleString('pt-AO')} Kz - Taxa: ${w.fee.toLocaleString('pt-AO')} Kz - Banco: ${w.bankName || 'Não informado'}`;
+            user.transactions.push({ type: 'withdraw', amount: w.amount, description: descricaoFinal, date: new Date().toISOString() });
+            addToGlobalHistory({
+                type: 'withdraw',
+                amount: w.amount,
+                userName: user.name,
+                userPhone: user.phone,
+                description: descricaoFinal,
+                bankName: w.bankName || 'Não informado'
+            });
+            saveUsers(users);
+            showToast(`Saque de ${w.amount.toLocaleString('pt-AO')} Kz aprovado.`, 'success', '✅ Saque Aprovado');
+            renderAdminPanel();
+            if (currentUser.phone === userPhone) updateUI();
+            renderGlobalHistory();
+        }
+
+        function rejectWithdraw(userPhone, withdrawId) {
+            const users = getUsers(); const user = users[userPhone]; if (!user) return;
+            const idx = user.pendingWithdraws.findIndex(w => w.id === withdrawId && w.status === 'pending');
+            if (idx === -1) { showToast('Saque não encontrado.', 'error'); return; }
+            user.pendingWithdraws[idx].status = 'rejected';
+            user.transactions.push({ type: 'withdraw_rejected', amount: user.pendingWithdraws[idx].amount, description: `Saque rejeitado`, date: new Date().toISOString() });
+            saveUsers(users);
+            showToast(`Saque rejeitado.`, 'warning', '❌ Saque Rejeitado');
+            renderAdminPanel();
+        }
+
+        // ===== CHAT SYSTEM =====
+        function sendUserMessage() {
+            if (!currentUser) return;
+            const input = document.getElementById('userChatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const msgId = 'msg_' + Date.now() + '_' + currentUser.phone;
+            const msg = { from: currentUser.phone, to: ADMIN_PHONE, text, time: new Date().toISOString(), type: 'user', msgId };
+            currentUser.chat = currentUser.chat || [];
+            currentUser.chat.push(msg);
+            const users = getUsers();
+            users[currentUser.phone] = currentUser;
+            if (users[ADMIN_PHONE]) {
+                users[ADMIN_PHONE].chat = users[ADMIN_PHONE].chat || [];
+                users[ADMIN_PHONE].chat.push({ ...msg, type: 'admin' });
+            }
+            saveUsers(users);
+            input.value = '';
+            renderUserChat();
+            if (currentUser.isAdmin) renderAdminChatUsers();
+            showToast('Mensagem enviada para o suporte.', 'success', '💬 Enviado');
+        }
+
+        function renderUserChat() {
+            if (!currentUser) return;
+            const container = document.getElementById('userChatMessages');
+            const chat = currentUser.chat || [];
+            if (chat.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="padding:1rem;"><p>Nenhuma mensagem ainda.</p></div>`;
+                return;
+            }
+            container.innerHTML = chat.map((msg, index) => {
+                const isSent = msg.from === currentUser.phone;
+                const time = new Date(msg.time).toLocaleString('pt-AO', { hour:'2-digit', minute:'2-digit' });
+                const isComunicado = msg.isComunicado || false;
+                const prefix = isComunicado ? '📢 ' : '';
+                return `<div class="chat-message ${isSent ? 'sent' : 'received'}">
+                    ${prefix}${msg.text}
+                    <span class="msg-time">
+                        ${time} ${isSent ? '✔️' : ''}
+                        <button class="delete-msg-btn" onclick="deleteUserMessage(${index})" title="Apagar mensagem">🗑️</button>
+                    </span>
+                </div>`;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function deleteUserMessage(index) {
+            if (!currentUser) return;
+            const chat = currentUser.chat || [];
+            if (index < 0 || index >= chat.length) return;
+            const msg = chat[index];
+            openModal('Apagar Mensagem', '<p>Tem certeza que deseja apagar esta mensagem?</p>', 'Apagar', () => {
+                currentUser.chat.splice(index, 1);
+                const users = getUsers();
+                users[currentUser.phone] = currentUser;
+                if (users[ADMIN_PHONE]) {
+                    const adminChat = users[ADMIN_PHONE].chat || [];
+                    const adminIndex = adminChat.findIndex(m => m.msgId === msg.msgId && m.from === msg.from && m.text === msg.text);
+                    if (adminIndex !== -1) {
+                        adminChat.splice(adminIndex, 1);
+                        users[ADMIN_PHONE].chat = adminChat;
+                    }
+                }
+                saveUsers(users);
+                renderUserChat();
+                renderComunicados();
+                renderComunicadosHistory();
+                if (currentUser.isAdmin) {
+                    renderAdminChatUsers();
+                    renderAdminChatMessages();
+                }
+                showToast('Mensagem apagada com sucesso.', 'success', '🗑️ Apagada');
+            });
+        }
+
+        function renderAdminChatUsers() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            const users = getUsers();
+            const userList = Object.values(users).filter(u => !u.isAdmin);
+            const container = document.getElementById('adminUserList');
+            if (userList.length === 0) {
+                container.innerHTML = `<p class="text-muted">Nenhum utilizador.</p>`;
+                return;
+            }
+            let html = `<div class="chat-user-select">`;
+            userList.forEach(u => {
+                const active = adminSelectedUser === u.phone ? 'active' : '';
+                html += `<span class="user-chip ${active}" onclick="selectAdminUser('${u.phone}')">${u.name} (${u.phone})</span>`;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+            if (adminSelectedUser) renderAdminChatMessages();
+        }
+
+        function selectAdminUser(phone) {
+            adminSelectedUser = phone;
+            renderAdminChatUsers();
+            renderAdminChatMessages();
+        }
+
+        function renderAdminChatMessages() {
+            if (!currentUser || !currentUser.isAdmin || !adminSelectedUser) {
+                document.getElementById('adminChatMessages').innerHTML = `<div class="empty-state" style="padding:1rem;"><p>Selecione um usuário para conversar</p></div>`;
+                return;
+            }
+            const users = getUsers();
+            const user = users[adminSelectedUser];
+            if (!user) { document.getElementById('adminChatMessages').innerHTML = `<div class="empty-state" style="padding:1rem;"><p>Usuário não encontrado.</p></div>`; return; }
+            const chat = user.chat || [];
+            const container = document.getElementById('adminChatMessages');
+            if (chat.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="padding:1rem;"><p>Nenhuma mensagem com este utilizador.</p></div>`;
+                return;
+            }
+            container.innerHTML = chat.map((msg, index) => {
+                const isSent = msg.from === ADMIN_PHONE;
+                const time = new Date(msg.time).toLocaleString('pt-AO', { hour:'2-digit', minute:'2-digit' });
+                const isComunicado = msg.isComunicado || false;
+                const prefix = isComunicado ? '📢 ' : '';
+                return `<div class="chat-message ${isSent ? 'sent' : 'received'}">
+                    ${prefix}${msg.text}
+                    <span class="msg-time">
+                        ${time} ${isSent ? '✔️' : ''}
+                        <button class="delete-msg-btn" onclick="deleteAdminMessage('${adminSelectedUser}', ${index})" title="Apagar mensagem">🗑️</button>
+                    </span>
+                </div>`;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function deleteAdminMessage(userPhone, index) {
+            if (!currentUser || !currentUser.isAdmin) return;
+            const users = getUsers();
+            const user = users[userPhone];
+            if (!user) { showToast('Utilizador não encontrado.', 'error'); return; }
+            const chat = user.chat || [];
+            if (index < 0 || index >= chat.length) return;
+            const msg = chat[index];
+            openModal('Apagar Mensagem', '<p>Tem certeza que deseja apagar esta mensagem?</p>', 'Apagar', () => {
+                user.chat.splice(index, 1);
+                users[userPhone] = user;
+                const admin = users[ADMIN_PHONE];
+                if (admin) {
+                    const adminChat = admin.chat || [];
+                    const adminIndex = adminChat.findIndex(m => m.msgId === msg.msgId && m.from === msg.from && m.text === msg.text);
+                    if (adminIndex !== -1) {
+                        adminChat.splice(adminIndex, 1);
+                        admin.chat = adminChat;
+                        users[ADMIN_PHONE] = admin;
+                    }
+                }
+                saveUsers(users);
+                renderAdminChatMessages();
+                renderAdminChatUsers();
+                renderComunicados();
+                renderComunicadosHistory();
+                if (currentUser.phone === userPhone) renderUserChat();
+                showToast('Mensagem apagada com sucesso.', 'success', '🗑️ Apagada');
+            });
+        }
+
+        function sendAdminMessage() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            if (!adminSelectedUser) { showToast('Selecione um utilizador para enviar mensagem.', 'warning'); return; }
+            const input = document.getElementById('adminChatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const users = getUsers();
+            const user = users[adminSelectedUser];
+            if (!user) { showToast('Utilizador não encontrado.', 'error'); return; }
+            const msgId = 'msg_' + Date.now() + '_admin';
+            const msg = { from: ADMIN_PHONE, to: adminSelectedUser, text, time: new Date().toISOString(), type: 'admin', msgId };
+            user.chat = user.chat || [];
+            user.chat.push(msg);
+            currentUser.chat = currentUser.chat || [];
+            currentUser.chat.push({ ...msg, type: 'admin' });
+            users[currentUser.phone] = currentUser;
+            saveUsers(users);
+            input.value = '';
+            renderAdminChatMessages();
+            renderUserChat();
+            showToast(`Mensagem enviada para ${user.name}.`, 'success', '💬 Enviado');
+        }
+
+        function sendAdminBroadcast() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            const input = document.getElementById('adminChatInput');
+            const text = input.value.trim();
+            if (!text) { showToast('Digite uma mensagem para enviar a todos.', 'warning'); return; }
+            const users = getUsers();
+            const userList = Object.values(users).filter(u => !u.isAdmin);
+            if (userList.length === 0) { showToast('Nenhum utilizador para enviar.', 'warning'); return; }
+            const msgId = 'broad_' + Date.now() + '_admin';
+            const msg = { from: ADMIN_PHONE, to: 'all', text, time: new Date().toISOString(), type: 'admin', msgId, isBroadcast: true };
+            userList.forEach(u => {
+                u.chat = u.chat || [];
+                u.chat.push({ ...msg, to: u.phone });
+            });
+            currentUser.chat = currentUser.chat || [];
+            currentUser.chat.push({ ...msg, to: 'all', type: 'admin' });
+            users[currentUser.phone] = currentUser;
+            saveUsers(users);
+            input.value = '';
+            if (adminSelectedUser) renderAdminChatMessages();
+            renderUserChat();
+            showToast(`Mensagem enviada para todos (${userList.length} utilizadores).`, 'success', '📢 Broadcast');
+        }
+
+        // ===== NAVIGATION =====
+        function showView(viewId, btn) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            if (viewId === 'admin' && (!currentUser || !currentUser.isAdmin)) {
+                showToast('Apenas administradores podem acessar o painel administrativo.', 'error');
+                return;
+            }
+            const target = document.getElementById('view-' + viewId);
+            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            updateUI();
+            if (viewId === 'chat') { renderUserChat(); if (currentUser && currentUser.isAdmin) renderAdminChatUsers(); }
+            if (viewId === 'admin') { renderAdminPanel(); renderDepositMethods(); loadGlobalMins(); }
+            if (viewId === 'globalhistory') renderGlobalHistory();
+            if (viewId === 'withdraw') { renderSavedIban(); renderMinInfos(); }
+            if (viewId === 'deposit') { renderDepositMethods(); renderMinInfos(); }
+            if (viewId === 'invest') renderAllPlanos();
+        }
+
+        // ===== ENTER =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const active = document.activeElement;
+                if (active && active.id === 'userChatInput') { e.preventDefault(); sendUserMessage(); }
+                if (active && active.id === 'adminChatInput') { e.preventDefault(); sendAdminMessage(); }
+                if (active && active.id === 'depAmount') { e.preventDefault(); sendWhatsAppDeposit(); }
+                if (active && active.id === 'withAmount') { e.preventDefault(); handleWithdraw(); }
+                if (active && active.id === 'loginPhone') { e.preventDefault(); document.getElementById('loginPassword').focus(); }
+                if (active && active.id === 'loginPassword') { e.preventDefault(); handleLogin(e); }
+                if (active && active.id === 'comunicadoText') { e.preventDefault(); sendComunicado(); }
+                if (active && active.id === 'withIBAN') { e.preventDefault(); document.getElementById('withBankName').focus(); }
+                if (active && active.id === 'withBankName') { e.preventDefault(); handleWithdraw(); }
+                if (active && active.id === 'withDescription') { e.preventDefault(); handleWithdraw(); }
+                if (active && active.id === 'newMethodDesc') { e.preventDefault(); document.getElementById('newMethodValue').focus(); }
+                if (active && active.id === 'newMethodValue') { e.preventDefault(); addDepositMethod(); }
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('input[type="tel"]').forEach(input => {
+                input.addEventListener('input', function() { this.value = this.value.replace(/\D/g, ''); });
+            });
+            document.getElementById('withIBAN').addEventListener('input', function() {
+                this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                let formatted = ''; const clean = this.value.replace(/\s/g, '');
+                for (let i = 0; i < clean.length; i++) { if (i > 0 && i % 4 === 0) formatted += ' '; formatted += clean[i]; }
+                this.value = formatted;
+            });
+            document.getElementById('resetPhoneSuffix').addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g, '').slice(0, 8);
+            });
+            renderDepositMethods();
+            getPlanos();
+            
+            // Inicializa o intervalo de lucro por hora
+            if (hourlyProfitInterval) clearInterval(hourlyProfitInterval);
+            hourlyProfitInterval = setInterval(checkHourlyProfits, 60 * 60 * 1000);
+        });
+
+        console.log('🏦 BDI · Banco Digital de Investimentos (Angola)');
+        console.log('👤 Admin: Joaquim Joaquim (949097324)');
+        console.log('📈 Gestão de Planos de Investimento ativada para o administrador.');
+        console.log('⏰ Planos de 30 dias com LUCRO POR HORA!');
+        console.log('💰 Lucros são creditados automaticamente a cada hora.');
+        console.log('🔑 Recuperação de senha: digitar os 8 últimos dígitos do telefone.');
+        console.log('💬 Chat sistema integrado com funcionalidade de apagar mensagens.');
+        console.log('📢 Comunicados podem ser apagados apenas para si mesmo.');
+        console.log('🌍 Histórico Global: saques aprovados mostram valor em preto e status APROVADO.');
+        console.log('💰 Saldo inicial de novos utilizadores: 200 Kz');
+        console.log('💳 Funcionalidade de salvar IBAN e Banco para saques facilitados!');
+        console.log('🏦 Métodos de depósito geridos pelo administrador!');
+        console.log('📝 Agora os saques têm descrição personalizada, que aparece no histórico global.');
+        console.log('💱 Valor mínimo de saque alterado para 1000 Kz (global) e pode ser personalizado por usuário.');
+        console.log('⚙️ O administrador pode definir mínimos globais e específicos para cada utilizador.');
+        console.log('📲 O botão "Enviar Comprovativo via WhatsApp" agora também cria o pedido de depósito pendente.');
+        console.log('🎨 A cor verde foi intensificada para um tom mais carregado e vibrante.');
+    </script>
+</body>
+</html>
